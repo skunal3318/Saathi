@@ -1,0 +1,30 @@
+file,rows,gap,ready_s,up,down,gaits,floors,raw_m,corridor_m,turn,alarms
+live_20261216_155757_821328_combined.csv,14780,False,15.07,0,0,,,0.0817,,Left return line,
+live_20261216_160915_128930_combined.csv,13560,False,15.02,0,0,,,0.3258,0.3003,Turn adjustment -0.5°,
+live_20261216_161041_884586_combined.csv,16780,False,31.39,0,0,,,0.3783,0.297,Turn adjustment -1.7°,
+live_20261216_161212_113227_combined.csv,15570,False,25.1,0,0,,,0.4368,0.3307,Turn adjustment -2.0°,
+live_20261216_162027_470320_combined.csv,20180,False,15.02,0,0,,,0.2674,0.2242,Turn adjustment -1.8°,
+live_20261216_162224_806966_combined.csv,18480,False,15.02,0,0,,,0.3233,0.2284,Turn adjustment -2.7°,
+live_20261216_154305_098222_combined.csv,24080,False,15.02,7,7,Step-to/Step-to,1/0,0.0806,,Disabled on stair candidate,PRE-ALARM@105.24 ALARM@115.24
+live_20261216_162907_160295_combined.csv,21990,False,15.07,7,7,Step-to/Step-to,1/0,0.3664,,Disabled on stair candidate,PRE-ALARM@107.99
+live_20261216_163111_820777_combined.csv,23200,False,15.02,7,7,Step-to/Step-to,1/0,1.2963,,Disabled on stair candidate,PRE-ALARM@65.77 OK@65.86 PRE-ALARM@115.48
+live_20261216_163321_397693_combined.csv,21730,False,15.02,7,7,Step-to/Step-to,1/0,0.4044,,Disabled on stair candidate,PRE-ALARM@59.46 OK@60.53 PRE-ALARM@107.02
+live_20261216_222727_033758_combined.csv,20940,False,15.26,7,7,Step-to/Step-to,1/0,0.3428,,Disabled on stair candidate,
+live_20261216_222930_449876_combined.csv,21930,False,15.02,7,7,Step-to/Step-to,1/0,0.4886,,Disabled on stair candidate,
+live_20261216_223135_330479_combined.csv,20660,False,15.02,7,7,Step-to/Step-to,1/0,0.6698,,Disabled on stair candidate,
+live_20261216_223347_010865_combined.csv,21810,False,36.23,7,7,Alternating/Alternating,1/0,0.4455,,Disabled on stair candidate,
+live_20261216_223555_471244_combined.csv,17700,False,15.17,7,7,Alternating/Alternating,1/0,0.5108,,Disabled on stair candidate,
+live_20261216_223928_056961_combined.csv,13530,False,20.61,0,0,,,0.2257,0.2044,Turn adjustment +0.6°,
+live_20261216_224048_019266_combined.csv,13170,False,15.02,0,0,,,0.1858,0.1772,Turn adjustment +0.5°,
+live_20261216_224210_611141_combined.csv,13220,False,15.02,0,0,,,0.4122,0.317,Turn adjustment -2.0°,
+live_20261216_224327_513811_combined.csv,12460,False,15.07,0,0,,,0.3661,0.2302,Turn adjustment -2.6°,
+live_20261216_224544_470469_combined.csv,63770,False,15.02,0,0,,,0.0031,,Outbound,PRE-ALARM@35.02 ALARM@45.02
+live_20261216_225131_789511_combined.csv,17430,False,15.07,0,0,,,0.3017,,Disabled on stair candidate,PRE-ALARM@35.07 ALARM@45.07 OK@76.53
+live_20261216_230919_786874_combined.csv,17260,False,15.02,0,0,,,0.1559,,Disabled on stair candidate,PRE-ALARM@35.02 PRE-ALARM@62.47 ALARM@72.47 OK@77.81
+live_20261216_231215_841879_combined.csv,17610,False,18.11,7,7,Alternating/Alternating,1/0,0.397,,Disabled on stair candidate,
+live_20261216_231357_210819_combined.csv,16800,False,15.67,7,7,Alternating/Alternating,1/0,0.5096,,Disabled on stair candidate,
+live_20261216_231652_621879_combined.csv,12900,True,15.07,0,0,,,0.4019,0.253,Turn adjustment -4.1°,
+live_20261216_142507_035037_combined.csv,12030,False,15.07,0,0,,,0.183,,Disabled on stair candidate,
+live_20261216_143248_264982_combined.csv,12040,False,15.07,0,0,,,0.1128,,Disabled on stair candidate,
+live_20261216_143427_570483_combined.csv,12290,False,16.36,0,0,,,0.4741,,Disabled on stair candidate,
+live_20261216_143534_333489_combined.csv,12040,False,15.07,0,0,,,0.3716,,Disabled on stair candidate,

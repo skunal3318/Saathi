@@ -1,0 +1,13 @@
+{
+  "name": "saathi_nav",
+  "version": "0.1.0",
+  "description": "Foot-mounted ZUPT error-state EKF with step, stair and man-down logic for the SAATHI wearable.",
+  "authors": [
+    {
+      "name": "Kunal Yadav"
+    }
+  ],
+  "license": "MIT",
+  "frameworks": "*",
+  "platforms": "*"
+}

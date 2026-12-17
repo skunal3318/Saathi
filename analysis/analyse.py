@@ -70,7 +70,7 @@ for r in ["c1", "c2"]:
     res[r], tr[r] = analyse(r)
 res["truth"] = dict(top_m=TRUTH, landing_m=LAND, note="nominal: 16 risers x 6.5 in")
 res["sensitivity_ins_top_m"] = {f"gamma={g:.0e}": {r: round(analyse(r, g)[0]["ins_top_m"], 2) for r in ["c1", "c2"]} for g in [1e4, 3e4, 1e5]}
-json.dump(res, open(f"{OUT}/metrics.json", "w"), indent=1)
+json.dump(res, open(f"{OUT}/phone_runs_metrics.json", "w"), indent=1)
 print(json.dumps(res, indent=1))
 
 # ---------------------------------------------------------------- figure

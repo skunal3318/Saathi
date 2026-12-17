@@ -1,0 +1,20 @@
+# build output
+.pio/
+__pycache__/
+*.pyc
+firmware/host_tests/test_logic
+firmware/host_tests/render_screens
+firmware/host_tests/screens/
+firmware/test_host/replay_nav_double
+firmware/test_host/replay_nav_float
+firmware/test_host/replay_guide_double
+firmware/test_host/replay_guide_float
+firmware/test_host/test_guide
+
+# live recordings from the dashboard; copy the runs worth keeping into data/
+data/live/
+
+# editor and OS files
+.vscode/
+.idea/
+.DS_Store
