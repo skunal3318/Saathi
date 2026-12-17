@@ -88,9 +88,9 @@ static void core() {
     CHECK(fabsf(v.fromStart) < 0.01f);
     CHECK(!c.beginReturn());
     CHECK(fabs(c.seconds() - 1199 * 0.005) < 1e-9);
-    c.feed(us + 300000, a, w);              // 0.3 s without samples
+    c.feed(us + 300000, a, w);              // 0.3 s without samples, still at the start
     v = c.view();
-    CHECK(v.gap && v.cue == Cue::DataGap);
+    CHECK(!v.gap && !v.aligned && c.restarts() == 1);   // lines up again
     c.reset();
     c.feed(us, a, w);
     c.feed(us + 300000, a, w);              // a gap during alignment only restarts it

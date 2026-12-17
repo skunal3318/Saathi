@@ -37,8 +37,9 @@ be relied on for safety.
 |---|---|
 | 200 Hz IMU and 10 Hz barometer acquisition, ESP-NOW link, gateway | working on ESP32 dev boards with breakout sensors; ported to the MYOSA board addresses, not yet run on the kit |
 | Navigation filter, stair and floor logic, breadcrumb return guidance | working in Python on the laptop, live and in replay |
-| Navigation filter in C++ for the ESP32 | written and checked against the Python filter on 29 recordings; timing on the ESP32 still to be measured |
-| Position, floor and return arrow on the wearable's own OLED | written; the code gives the same guidance cues as the dashboard on a recorded walk, and every screen is drawn and checked on the laptop; not yet run on the kit |
+| Navigation filter in C++ for the ESP32 | checked against the Python filter on 29 recordings; on an ESP32 it takes about 0.14 ms per sample inside the full firmware, against 5 ms available |
+| Position computed on the wearable | working on the breakout prototype: on a recorded walk it agrees with the laptop to about 2 cm (`data/onboard_nav`); not yet run on the kit |
+| Distance, floor and return arrow on the wearable's own OLED | written; the code gives the same guidance cues as the dashboard on a recorded walk, and every screen is drawn and checked on the laptop; not yet run on the kit |
 | Man-down alarm on the wearable (OLED, gestures, buzzer) | written, logic tested on the laptop, not yet run on the kit |
 | Battery supply, vibration motor, louder alarm | designed, not built |
 
@@ -56,7 +57,7 @@ tools/        accelerometer calibration, link check, recording player
 analysis/     offline analysis of the phone and early MPU6050 recordings
 calib/        accelerometer calibration in use
 profiles/     decoder settings for the dashboard
-data/         recordings: phone pilot, MPU6050 runs, 16 December campaigns
+data/         recordings: phone pilot, MPU6050 runs, 16 December campaigns, first on-board navigation walk
 results/      metrics and figures produced from the data
 docs/         bring-up guide, hardware notes, data format, diagrams
 ```
@@ -205,13 +206,14 @@ python3 firmware/test_host/compare_nav.py data/campaigns/*.zip
 - The stair logic has only been tried on one staircase.
 - The barometer has been tested on the shoe, not yet on the wrist with arm
   movement.
-- The on-board navigation has only run on a laptop so far. Its timing on the
-  ESP32 and its behaviour next to the radio are still to be measured.
+- The on-board navigation has run on the breakout prototype for one short
+  walk. It has not yet run on the MYOSA motherboard or with the OLED attached.
 - The floor shown on the OLED comes from the stair count alone. The barometer
   check of each landing is still done at the command station.
 - Return guidance covers one floor and one return per session.
 - After a break in the sensor data the wearable keeps counting distance but
-  marks its position as unreliable and stops guidance.
+  marks its position as unreliable and stops guidance. Within the first metre
+  of a walk it lines up again instead.
 
 ## Licence
 

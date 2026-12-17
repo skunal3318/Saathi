@@ -97,6 +97,9 @@ things in it:
 - `dropped` must stay at 0. If it grows, the filter is not keeping up; build
   `wearable_stream` instead (no on-board navigation) and report the numbers.
 
+For comparison, an ESP32 dev board with breakout sensors gave about 140 µs
+and 0 dropped.
+
 The OLED shows HOLD STILL for about three seconds after power-on, then the
 distance to the start (0.0m), the floor (F+0) and the path walked.
 

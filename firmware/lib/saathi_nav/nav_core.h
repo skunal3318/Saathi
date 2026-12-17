@@ -58,6 +58,8 @@ public:
   static constexpr nav_t LEVEL_CHANGE_M = (nav_t)0.18;
   static constexpr int LEVEL_CHANGE_STRIDES = 2;
   static constexpr nav_t RETURN_MIN_STILL_S = (nav_t)0.5;
+  // A data gap within this distance of the start restarts the alignment.
+  static constexpr nav_t RESTART_BELOW_M = (nav_t)1.0;
 
   explicit NavCore(nav_t forwardDeg = (nav_t)-90) : guide_(forwardDeg) { reset(); }
 
@@ -74,6 +76,7 @@ public:
     lastUs_ = 0;
     trailSeen_ = nav_.trailTotal();
     samples_ = 0;
+    restarts_ = 0;
   }
 
   // One IMU sample: timestamp from micros(), raw accelerometer and gyro counts.
@@ -81,8 +84,15 @@ public:
     if (started_) {
       const uint32_t dt = us - lastUs_;
       if (dt == 0 || dt > MAX_GAP_US) {
-        if (!ready_ && !gap_ && dt != 0 && dt < 0x80000000u) {
-          reset();          // nothing to lose yet: align again
+        // Samples were lost. Before the walk has really begun there is
+        // nothing to lose, so line up again. Later the position is kept but
+        // marked as unreliable.
+        const bool early = !ready_ || (!guide_.returning() &&
+                                       nav_.status().distance < RESTART_BELOW_M);
+        if (!gap_ && early && dt != 0 && dt < 0x80000000u) {
+          const uint32_t count = restarts_ + 1;
+          reset();
+          restarts_ = count;
         } else {
           gap_ = true;
         }
@@ -159,6 +169,7 @@ public:
     return v;
   }
 
+  uint32_t restarts() const { return restarts_; }
   double seconds() const { return elapsedUs_ * 1e-6; }
   SaathiNav& filter() { return nav_; }
   Guide& guide() { return guide_; }
@@ -171,6 +182,7 @@ private:
   uint32_t lastUs_;
   uint32_t trailSeen_;
   uint32_t samples_;
+  uint32_t restarts_;
 };
 
 #endif
