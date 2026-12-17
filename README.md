@@ -210,6 +210,9 @@ python3 firmware/test_host/compare_floors.py data/campaigns/*.zip
 - The radio link has shown gaps and one failed start. The dashboard stops
   tracking on any gap longer than 100 ms instead of guessing.
 - The stair logic has only been tried on one staircase.
+- A step much shorter than the others can be missed: a rise under 9 cm counts
+  as level ground. The floor is still confirmed, because that needs the steps
+  and the pressure change to agree in total, not every step to be counted.
 - The barometer has been tested on the shoe, not yet on the wrist with arm
   movement.
 - The on-board navigation has run on the breakout prototype for one short
