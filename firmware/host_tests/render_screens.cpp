@@ -65,13 +65,28 @@ int main(int argc, char **argv) {
   v.path = 15.2f;
   v.steps = 21;
   v.breadcrumbs = 16;
+  save(folder, "02_barometer_settling", 0, d);
+  v.baroReady = true;
+  v.baroHeight = 0.1f;
   save(folder, "02_walking_in", 0, d);
+  d.returnRefused = true;
+  d.nav.answer = ReturnAnswer::Moving;
+  save(folder, "02_return_refused_moving", 0, d);
+  d.nav.answer = ReturnAnswer::NoRoute;
+  save(folder, "02_return_refused_no_route", 0, d);
+  d.nav.answer = ReturnAnswer::Unreliable;
+  save(folder, "02_return_refused_other", 0, d);
+  d.returnRefused = false;
+  v.stairsPending = true;
+  save(folder, "03_on_the_stairs", 0, d);
+  v.stairsPending = false;
   save(folder, "03_walking_in_other_hint", 4000, d);
 
   v.fromStart = 187.6f;
   v.path = 1234.5f;
   v.steps = 1648;
   v.floor = -2;
+  v.baroHeight = -5.4f;
   v.breadcrumbs = 599;
   v.cue = Cue::LevelChange;
   save(folder, "04_far_and_two_floors_down", 0, d);
@@ -81,6 +96,7 @@ int main(int argc, char **argv) {
   save(folder, "06_data_gap", 0, d);
 
   v = NavView();
+  v.baroReady = true;
   v.aligned = v.returning = true;
   v.fromStart = 12.4f;
   v.hasRange = true;
@@ -115,6 +131,7 @@ int main(int argc, char **argv) {
   save(folder, "16_left_entry_area", 0, d);
 
   v = NavView();
+  v.baroReady = true;
   v.aligned = true;
   v.fromStart = 12.4f;
   d.stillS = 23;
@@ -141,6 +158,6 @@ int main(int argc, char **argv) {
 
   if (failures)
     return printf("%d screens need attention\n", failures), 1;
-  printf("23 screens drawn, all text inside the display\n");
+  printf("29 screens drawn, all text inside the display\n");
   return 0;
 }

@@ -39,14 +39,21 @@ struct Event {
 };
 
 struct NavReport {
-  enum : uint8_t { ALIGNED = 1, RETURNING = 2, GAP = 4, HAS_ANGLE = 8, CALIBRATED = 16 };
+  enum : uint8_t {
+    ALIGNED = 1,
+    RETURNING = 2,
+    GAP = 4,
+    HAS_ANGLE = 8,
+    CALIBRATED = 16,
+    BARO_READY = 32, // pressure baseline taken; floor changes can be confirmed
+  };
   uint16_t magic = 0x4e53;
   uint8_t version = 1, flags = 0;
   uint32_t session = 0, number = 0, us = 0;
   int32_t xCm = 0, yCm = 0;  // position in the frame fixed at alignment
   uint32_t pathCm = 0;       // distance walked
   int16_t heightCm = 0;      // sum of stair rises
-  int8_t floor = 0;          // stair count only, not confirmed by the barometer
+  int8_t floor = 0;          // confirmed by the barometer
   uint8_t cue = 0;           // Cue in guide.h
   uint16_t steps = 0;
   int16_t angleDdeg = 0;     // turn to the next breadcrumb, 0.1 degree, positive = left

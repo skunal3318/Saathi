@@ -77,7 +77,7 @@ class GatewayDecoder:
         self.device = {
             "session": sid, "number": number,
             "aligned": bool(flags & 1), "returning": bool(flags & 2), "gap": bool(flags & 4),
-            "calibrated": bool(flags & 16),
+            "calibrated": bool(flags & 16), "baro_ready": bool(flags & 32),
             "x": x / 100, "y": y / 100, "path": path / 100, "height": height / 100,
             "floor": floor, "steps": steps, "cue": CUES[cue],
             "angle": angle / 10 if flags & 8 else None,

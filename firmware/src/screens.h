@@ -18,6 +18,7 @@ struct ScreenData {
   uint32_t sent = 0;
   unsigned txErrors = 0;
   bool hasNav = false; // false in the build without on-board navigation
+  bool returnRefused = false; // a return request was turned down a moment ago
   NavSnapshot nav;
 };
 
@@ -108,9 +109,19 @@ inline void drawNavigation(Adafruit_GFX &d, uint32_t ms, const ScreenData &data)
     d.println("no return: bad stride");
   else
     d.printf("%u breadcrumbs\n", unsigned(v.breadcrumbs));
-  d.printf("%d Pa  %.1f C\n", data.pressurePa, data.temp10 * 0.1);
+  if (!v.baroReady)
+    d.println("barometer settling");
+  else if (v.stairsPending)
+    d.println("pause on the landing");
+  else
+    d.printf("height %+.1f m  %.0f C\n", v.baroHeight, data.temp10 * 0.1);
   d.setCursor(0, 56);
-  d.print(ms / 4000 % 2 ? "button 2 s for exit" : "hold 3 s for mayday");
+  if (data.returnRefused)
+    d.print(nav.answer == ReturnAnswer::Moving    ? "stand still and retry"
+            : nav.answer == ReturnAnswer::NoRoute ? "no route recorded yet"
+                                                  : "return not available");
+  else
+    d.print(ms / 4000 % 2 ? "button 2 s for exit" : "hold 3 s for mayday");
 }
 
 // The whole screen for the current state. The canvas is cleared first.

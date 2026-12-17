@@ -142,7 +142,10 @@ in [docs/protocol.md](docs/protocol.md).
 In normal state the OLED shows the straight-line distance to the entrance,
 the floor, the path walked and the number of breadcrumbs. During the return
 it shows an arrow to the next breadcrumb with the turn in degrees, the
-distance to that breadcrumb and the distance to the exit. The arrow is
+distance to that breadcrumb and the distance to the exit. The floor number
+changes only after a pause of about four seconds on a landing, when the stair
+steps counted by the foot sensor and the pressure change agree. A return
+request that cannot be met says why at the bottom of the screen. The arrow is
 relative to the instrumented foot and is updated each time that foot is on
 the ground. Guidance works on the entry floor; once a floor change is
 counted it stops and says so.
@@ -186,7 +189,9 @@ Nominal floor height 2.64 m.
 **C++ filter against Python** (`firmware/test_host`): step, stair and floor
 counts identical on every recording; position within 0.02 mm in single
 precision. The return guidance in C++ gives the same 19 cue changes as the
-dashboard on the recorded demo walk, at the same times and angles.
+dashboard on the recorded demo walk, at the same times and angles. The floor
+logic in C++ (`compare_floors.py`) confirms the same 22 floor changes as the
+dashboard over the 29 campaign recordings, with the same stair counts.
 
 Reproduce:
 
@@ -195,6 +200,7 @@ python3 analysis/analyse.py analysis data/phone_iphone14 results
 python3 dashboard/validate.py data/campaigns/*.zip > results/campaign_replay_v2_5.csv
 make -C firmware/test_host
 python3 firmware/test_host/compare_nav.py data/campaigns/*.zip
+python3 firmware/test_host/compare_floors.py data/campaigns/*.zip
 ```
 
 ## Known limitations
@@ -208,8 +214,12 @@ python3 firmware/test_host/compare_nav.py data/campaigns/*.zip
   movement.
 - The on-board navigation has run on the breakout prototype for one short
   walk. It has not yet run on the MYOSA motherboard or with the OLED attached.
-- The floor shown on the OLED comes from the stair count alone. The barometer
-  check of each landing is still done at the command station.
+- The floor check on the wearable gives the same result as the laptop on all
+  our stair recordings, but those have the barometer on the shoe. On the kit
+  it sits on the wrist, where arm movement will add pressure noise.
+- The wearable has to be told the height of one flight of stairs in the
+  building (`-D FLIGHT_RISE_M=...`, default 1.32 m), as the dashboard is with
+  `--rise`.
 - Return guidance covers one floor and one return per session.
 - After a break in the sensor data the wearable keeps counting distance but
   marks its position as unreliable and stops guidance. Within the first metre

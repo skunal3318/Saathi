@@ -63,14 +63,14 @@ report lets the two be compared and is logged next to the laptop's estimate.
 |---|---|---|
 | 2 | magic | 0x4E53 |
 | 1 | version | 1 |
-| 1 | flags | 1 aligned, 2 returning, 4 data gap seen, 8 angle valid, 16 accelerometer calibration in use |
+| 1 | flags | 1 aligned, 2 returning, 4 data gap seen, 8 angle valid, 16 accelerometer calibration in use, 32 barometer baseline taken |
 | 4 | session | as in the frames |
 | 4 | number | report counter |
 | 4 | us | time, µs |
 | 4 + 4 | x, y | cm, in the frame fixed at alignment |
 | 4 | path | cm walked |
 | 2 | height | cm, sum of stair rises |
-| 1 | floor | stair count only; not confirmed by the barometer |
+| 1 | floor | confirmed by the barometer on the wearable |
 | 1 | cue | 0 outbound, 1 straight, 2 left, 3 right, 4 U-turn, 5 wait for stance, 6 off route, 7 near start, 8 uncertain stride, 9 level change, 10 left entry area, 11 data gap, 12 route full |
 | 2 | steps | |
 | 2 | angle | turn to the next breadcrumb, 0.1°, positive to the left |

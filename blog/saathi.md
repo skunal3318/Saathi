@@ -118,6 +118,10 @@ On our breakout prototype (an ESP32 dev board with the same processor) one filte
 
 **Barometer confirmation.** The BMP180 is not fused into the position. After the wearer pauses on a landing, the pressure change has to agree with the counted stairs in direction and size before the floor number changes. A pressure change with no stairs does not count, so a door slam or a gust cannot move the wearer to another floor.
 
+**Decided on the wearable.** This check runs on the wrist unit itself, so the floor on the OLED is the confirmed one, with or without the radio. We ran the wearable's code and the command-station code over all 29 of our recordings: both confirmed the same 22 floor changes with the same stair counts.
+
+<!-- TODO: floor results on the kit, with the barometer on the wrist (docs/validation_plan.md, T3). -->
+
 ### 3. Man-down alarm
 
 **PASS timing, on the wearable.** If the IMU sees no motion for 20 s the wrist unit pre-alarms with one beep a second. At 30 s the full alarm sounds and is reported to the command station. The timing follows the PASS convention in NFPA 1970 (2024 edition). The full alarm is latched: movement does not silence it, only a deliberate reset does.
@@ -168,7 +172,7 @@ Before any hardware arrived we tested the method with an iPhone 14 strapped to t
 
 The nominal floor height is 2.64 m. The inertial height depends strongly on the stance-detector threshold, which is the reason SAATHI confirms floors with the barometer.
 
-What does not work well yet: heading drifts with no correction, the radio link has shown gaps, the stair logic has only seen one staircase, and the floor shown on the wrist comes from the stair count alone (the barometer check is still done at the command station).
+What does not work well yet: heading drifts with no correction, the radio link has shown gaps, the stair logic has only seen one staircase, and the floor check has only been tried with the barometer on the shoe, not on a moving wrist.
 
 ---
 

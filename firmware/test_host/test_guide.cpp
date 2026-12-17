@@ -86,7 +86,7 @@ static void core() {
     CHECK(v.aligned && !v.gap);
     CHECK(v.steps == 0 && v.floor == 0);
     CHECK(fabsf(v.fromStart) < 0.01f);
-    CHECK(!c.beginReturn());
+    CHECK(c.beginReturn() == ReturnAnswer::NoRoute);
     CHECK(fabs(c.seconds() - 1199 * 0.005) < 1e-9);
     c.feed(us + 300000, a, w);              // 0.3 s without samples, still at the start
     v = c.view();

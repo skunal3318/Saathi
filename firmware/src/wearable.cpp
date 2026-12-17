@@ -56,6 +56,7 @@ static int baroStage, pressurePa, temp10;
 static uint32_t baroCycle, baroReady;
 static float accelMean = 2048;
 static bool movedSinceTick;
+static bool baroFresh; // a barometer reading the navigation has not seen yet
 
 // Inputs and events
 static uint8_t proximity;
@@ -121,7 +122,8 @@ static void sendNavReport(const onboard::Snapshot &nav) {
   NavReport r;
   r.flags = (v.aligned ? NavReport::ALIGNED : 0) | (v.returning ? NavReport::RETURNING : 0) |
             (v.gap ? NavReport::GAP : 0) | (v.hasAngle ? NavReport::HAS_ANGLE : 0) |
-            (ACCEL_CALIBRATED ? NavReport::CALIBRATED : 0);
+            (ACCEL_CALIBRATED ? NavReport::CALIBRATED : 0) |
+            (v.baroReady ? NavReport::BARO_READY : 0);
   r.session = frame.session;
   r.number = number++;
   r.us = micros();
@@ -163,6 +165,7 @@ static bool startSensors() {
   frame.session = esp_random() | 1u;
   used = imuCount = baroCount = baroStage = 0;
   sampleSeq = maxGap = 0;
+  baroFresh = false;
   pollAt = prevSample = baroCycle = reportAt = micros();
   sensorsOk = true;
   Serial.printf("# SAATHI ready, IMU 0x%02X id 0x%02X, OLED %s, proximity %s\n", imu.address,
@@ -182,8 +185,14 @@ static void draw(uint32_t ms) {
   data.sent = frame.number;
   data.txErrors = frame.txErrors;
 #if ONBOARD_NAV
+  static uint32_t requestsSeen = 0, refusedAt = 0;
   data.hasNav = true;
   data.nav = onboard::snapshot();
+  if (data.nav.requests != requestsSeen) { // a new answer to "take me back"
+    requestsSeen = data.nav.requests;
+    refusedAt = data.nav.answer == ReturnAnswer::Started ? 0 : (ms | 1);
+  }
+  data.returnRefused = refusedAt && ms - refusedAt < 4000;
 #endif
   drawScreen(screen.gfx, ms, data);
   screen.commit();
@@ -252,6 +261,7 @@ static void useSpareBusTime(uint32_t now) {
       frame.temp10 = temp10;
       frame.baroUs = micros();
       ++frame.baroCount;
+      baroFresh = true;
     }
     return;
   }
@@ -287,7 +297,13 @@ static void sample(uint32_t now) {
   prevSample = now;
   imuCount++;
 #if ONBOARD_NAV
-  onboard::push(s);
+  if (baroFresh) {
+    const BaroReading reading{frame.baroUs, pressurePa};
+    onboard::push(s, &reading);
+    baroFresh = false;
+  } else {
+    onboard::push(s, nullptr);
+  }
 #endif
 
   // Motion for the man-down timer: more than 15 deg/s of rotation, or the
@@ -308,7 +324,7 @@ static void report(uint32_t now) {
     return fail("IMU settings lost", 3);
   if (!baro.identify() || !baroCount)
     return fail("BMP180 stopped", 2);
-  char line[160];
+  char line[200];
   int n = snprintf(line, sizeof line,
                    "# SAATHI imu %.1f Hz bmp %.1f Hz gap %.1f ms %d Pa %.1f C tx-err %u %s still %lu s prox %u\n",
                    imuCount / seconds, baroCount / seconds, maxGap * 0.001f, pressurePa,
@@ -318,10 +334,11 @@ static void report(uint32_t now) {
 #if ONBOARD_NAV
   const onboard::Snapshot nav = onboard::snapshot();
   n = snprintf(line, sizeof line,
-               "# SAATHI nav %s x %.2f y %.2f m path %.1f m steps %lu floor %+ld %s filter %lu us "
-               "worst %lu dropped %lu\n",
+               "# SAATHI nav %s x %.2f y %.2f m path %.1f m steps %lu floor %+ld baro %s %+.2f m "
+               "%s filter %lu us worst %lu dropped %lu\n",
                !nav.view.aligned ? "aligning" : nav.view.gap ? "gap" : "ok", nav.view.x, nav.view.y,
                nav.view.path, (unsigned long)nav.view.steps, long(nav.view.floor),
+               nav.view.baroReady ? "ready" : "settling", nav.view.baroHeight,
                cueName(nav.view.cue), (unsigned long)nav.meanUs, (unsigned long)nav.worstUs,
                (unsigned long)nav.dropped);
   sendUsb(line, min(n, int(sizeof line) - 1));

@@ -64,7 +64,7 @@ def wearable(binary, path, return_at, forward):
         cmd += ["--return-at", str(return_at)]
     out = []
     for line in subprocess.run(cmd, check=True, capture_output=True, text=True).stdout.splitlines():
-        if line.startswith("END"):
+        if line.startswith("END") or " FLOOR " in line:
             continue
         stamp, rest = line.split(" ", 1)
         words = rest.split(" ")

@@ -62,6 +62,14 @@ microsecond timestamps in, position and guidance cue out.
 same sample, and fails unless both give the same cues in the same order, with
 times within 10 ms, angles within 1 degree and ranges within 2 cm.
 
+`floors.h` is the port of the barometer and landing logic
+(`dashboard/telemetry.py`, `dashboard/landings.py`).
+
+    python3 compare_floors.py ../../data/campaigns/*.zip
+
+runs every recording through both and fails unless they confirm the same
+floor changes, within 50 ms, and end with the same floor and stair counts.
+
 Two deliberate differences from the dashboard: the route is limited to 600
 breadcrumbs (guidance then stops with ROUTE FULL), and after a gap in the data
 the filter keeps running with guidance stopped, where the dashboard stops the

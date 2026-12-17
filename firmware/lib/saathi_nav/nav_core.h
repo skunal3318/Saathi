@@ -6,14 +6,15 @@
 // Plain C++ with no hardware access; firmware/test_host replays recorded
 // walks through this class on a laptop.
 //
-// Not done here: the barometer check of floor changes. The floor reported by
-// this class is the stair count of the filter alone. The command station still
-// confirms each landing against the pressure change.
+// Floor changes are confirmed against the barometer (floors.h): the floor
+// number moves only when the stair steps and the pressure change on the
+// landing agree.
 #ifndef SAATHI_NAV_CORE_H
 #define SAATHI_NAV_CORE_H
 
 #include <stdlib.h>
 
+#include "floors.h"
 #include "guide.h"
 #include "saathi_nav.h"
 
@@ -23,7 +24,12 @@ struct NavView {
   bool inStance = false;
   float x = 0, y = 0;        // m, frame fixed at alignment
   float height = 0;          // m, sum of stair rises
-  int32_t floor = 0;
+  int32_t floor = 0;         // confirmed by the barometer
+  int32_t stairFloor = 0;    // from the stair count alone
+  bool baroReady = false;    // pressure baseline taken at the start level
+  float baroHeight = 0;      // m above the start level, valid when baroReady
+  bool stairsPending = false;// stair steps counted, landing not yet confirmed
+  uint16_t stairsUp = 0, stairsDown = 0;
   uint32_t steps = 0;
   float path = 0;            // m walked
   float fromStart = 0;       // m in a straight line
@@ -37,6 +43,15 @@ struct NavView {
   uint32_t samples = 0;
 };
 
+// Answer to "take me back".
+enum class ReturnAnswer : uint8_t { Started, Aligning, Unreliable, Moving, NoRoute };
+
+// A barometer reading handed over with an IMU sample.
+struct BaroReading {
+  uint32_t us;      // when it was taken, micros()
+  int32_t pascal;
+};
+
 // What the screen and the radio report need, copied out of the navigation
 // task in one piece.
 struct NavSnapshot {
@@ -46,6 +61,8 @@ struct NavSnapshot {
   uint32_t meanUs = 0;  // filter time per sample, average over the last second
   uint32_t worstUs = 0;
   uint32_t dropped = 0; // samples that did not reach the filter
+  ReturnAnswer answer = ReturnAnswer::Started; // to the latest return request
+  uint32_t requests = 0;                       // return requests so far
 };
 
 class NavCore {
@@ -61,7 +78,12 @@ public:
   // A data gap within this distance of the start restarts the alignment.
   static constexpr nav_t RESTART_BELOW_M = (nav_t)1.0;
 
-  explicit NavCore(nav_t forwardDeg = (nav_t)-90) : guide_(forwardDeg) { reset(); }
+  // forwardDeg: direction of the toe from the sensor X axis.
+  // flightRise: height of one flight of stairs in the building, metres.
+  explicit NavCore(nav_t forwardDeg = (nav_t)-90, double flightRise = 1.32)
+      : guide_(forwardDeg), landings_(flightRise) {
+    reset();
+  }
 
   void setCalibration(const nav_t bias[3], const nav_t scale[3]) {
     nav_.setCalibration(bias, scale);
@@ -71,6 +93,9 @@ public:
   void reset() {
     nav_.reset();
     guide_.reset();
+    baro_.reset();
+    landings_.reset();
+    heightSeen_ = 0;
     started_ = ready_ = gap_ = false;
     elapsedUs_ = 0;
     lastUs_ = 0;
@@ -79,8 +104,10 @@ public:
     restarts_ = 0;
   }
 
-  // One IMU sample: timestamp from micros(), raw accelerometer and gyro counts.
-  void feed(uint32_t us, const int16_t a[3], const int16_t g[3]) {
+  // One IMU sample: timestamp from micros(), raw accelerometer and gyro counts,
+  // and the barometer reading that arrived since the previous sample, if any.
+  void feed(uint32_t us, const int16_t a[3], const int16_t g[3],
+            const BaroReading* baro = nullptr) {
     if (started_) {
       const uint32_t dt = us - lastUs_;
       if (dt == 0 || dt > MAX_GAP_US) {
@@ -110,20 +137,31 @@ public:
       f[i] = (nav_t)(a[i] * 9.80665 / ACCEL_COUNTS_PER_G);
       w[i] = (nav_t)(g[i] / GYRO_COUNTS_PER_DPS * SaathiNav::DEG);
     }
+    landings_.observe(t, (double)w[0], (double)w[1], (double)w[2]);
     nav_.update(t, f, w);
     const NavStatus& s = nav_.status();
+    const bool landed = nav_.trailTotal() != trailSeen_;
+    trailSeen_ = nav_.trailTotal();
+    if (landed)
+      landings_.contact(t, (double)s.height - (double)heightSeen_);
+    heightSeen_ = s.height;
+    if (baro) {
+      const uint32_t age = us - baro->us;
+      if (age < 500000 && baro->pascal >= 30000 && baro->pascal <= 110000)
+        baro_.pressure(t - age * 1e-6, (double)baro->pascal, (double)s.still_s);
+    }
+    landings_.check(t, (double)s.still_s, baro_);
     if (!ready_ && s.state == NAV_STATE_NAV)
       ready_ = true;
     if (!ready_)
       return;
 
-    if (s.floor != 0 || fabs(s.height) >= LEVEL_CHANGE_M ||
+    if (landings_.floor() != 0 || landings_.accepted() > 0 || fabs(s.height) >= LEVEL_CHANGE_M ||
         abs(nav_.flight()) >= LEVEL_CHANGE_STRIDES)
       guide_.stop(Cue::LevelChange);
     if (gap_)
       guide_.stop(Cue::DataGap);
-    if (nav_.trailTotal() != trailSeen_) {
-      trailSeen_ = nav_.trailTotal();
+    if (landed) {
       const NavTrailPoint p = nav_.trailAt(nav_.trailCount() - 1);
       guide_.add(p.x, p.y);
     }
@@ -135,14 +173,16 @@ public:
 
   // The wearer asked for the way back. Refused while aligning, after a data
   // gap, while the foot is moving, or with no route recorded.
-  bool beginReturn() {
-    if (!ready_ || gap_)
-      return false;
+  ReturnAnswer beginReturn() {
+    if (!ready_)
+      return ReturnAnswer::Aligning;
+    if (gap_)
+      return ReturnAnswer::Unreliable;
     const NavStatus& s = nav_.status();
     if (s.still_s < RETURN_MIN_STILL_S)
-      return false;
+      return ReturnAnswer::Moving;
     const nav_t* p = nav_.position();
-    return guide_.begin(p[0], p[1]);
+    return guide_.begin(p[0], p[1]) ? ReturnAnswer::Started : ReturnAnswer::NoRoute;
   }
 
   NavView view() {
@@ -154,7 +194,13 @@ public:
     v.x = (float)s.x;
     v.y = (float)s.y;
     v.height = (float)s.height;
-    v.floor = s.floor;
+    v.floor = landings_.floor();
+    v.stairFloor = s.floor;
+    v.baroReady = baro_.state() == floors::BaroState::Ready;
+    v.baroHeight = (float)baro_.height();
+    v.stairsPending = landings_.pending();
+    v.stairsUp = (uint16_t)landings_.up();
+    v.stairsDown = (uint16_t)landings_.down();
     v.steps = s.steps;
     v.path = (float)s.distance;
     v.fromStart = (float)s.from_start;
@@ -173,10 +219,15 @@ public:
   double seconds() const { return elapsedUs_ * 1e-6; }
   SaathiNav& filter() { return nav_; }
   Guide& guide() { return guide_; }
+  const floors::Barometer& barometer() const { return baro_; }
+  const floors::Landings& landings() const { return landings_; }
 
 private:
   SaathiNav nav_;
   Guide guide_;
+  floors::Barometer baro_;
+  floors::Landings landings_;
+  nav_t heightSeen_;
   bool started_, ready_, gap_;
   uint64_t elapsedUs_;
   uint32_t lastUs_;

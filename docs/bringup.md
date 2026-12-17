@@ -101,7 +101,10 @@ For comparison, an ESP32 dev board with breakout sensors gave about 140 µs
 and 0 dropped.
 
 The OLED shows HOLD STILL for about three seconds after power-on, then the
-distance to the start (0.0m), the floor (F+0) and the path walked.
+distance to the start (0.0m), the floor (F+0) and the path walked. The third
+line reads "barometer settling" for the first ten seconds or so of standing
+still and then shows the height above the start level. Floor changes are only
+confirmed after that.
 
 Then try the alarm on the desk, without the dashboard:
 
@@ -184,6 +187,8 @@ The measurements for the blog and the final demo are listed, run by run, in
 | OLED shows FAULT | IMU or BMP180 not answering; the next line says which. It retries every second |
 | OLED stays on HOLD STILL | the foot sensor is moving; keep the boot flat and still for three seconds |
 | OLED shows "position unreliable" | sensor data was interrupted; restart the wearable (EN button) at the start mark |
+| OLED stays on "barometer settling" | the foot keeps moving, or the pressure is unsteady (fan, open window); stand still for ten seconds |
+| Floor does not change after a staircase | pause four seconds on the landing; check `FLIGHT_RISE_M` matches the real flight height |
 | OLED shows "no return: new floor" | a floor change was counted; guidance only covers the entry floor |
 | Dashboard says "Changed sender or reboot" | the wearable restarted; restart the dashboard |
 | Dashboard stops at "GAP >100 ms" | a break in the data; press R to start a new track and check the link |

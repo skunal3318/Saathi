@@ -5,7 +5,7 @@ Delete this file before submitting.
 
 - [ ] `saathi_cover.jpg`: photo of the worn system. Required; a missing cover is a listed reason for rejection.
 - [ ] `saathi_boot_pod.jpg`, `saathi_wrist_unit.jpg`, `saathi_oled_alarm.jpg`. Lowercase names, no spaces, JPG or PNG, in this folder.
-- [ ] `saathi_demo.mp4` in this folder. A local file; YouTube links are rejected.
+- [ ] `saathi_demo.mp4` in this folder. A local file; YouTube links are rejected. Shot list in `docs/demo_video_plan.md`.
 - [ ] Results from the MYOSA kit, following `docs/validation_plan.md`: flat walks, stairs, return guidance, man-down timing, glove trials, buzzer level, filter timing on the ESP32.
 - [ ] Photo of the real OLED next to (or in place of) `saathi_oled_screens.png`.
 - [ ] Usage steps checked against the firmware on the kit.

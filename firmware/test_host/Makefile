@@ -3,7 +3,7 @@ CXX      ?= g++
 CXXFLAGS ?= -O2 -std=c++17 -Wall -Wextra -Wdouble-promotion -fno-exceptions -fno-rtti
 LIB      := ../lib/saathi_nav
 NAV      := $(LIB)/saathi_nav.cpp
-HDR      := $(LIB)/saathi_nav.h $(LIB)/guide.h $(LIB)/nav_core.h
+HDR      := $(LIB)/saathi_nav.h $(LIB)/guide.h $(LIB)/floors.h $(LIB)/nav_core.h
 BIN      := replay_nav_double replay_nav_float replay_guide_double replay_guide_float test_guide
 
 all: $(BIN)

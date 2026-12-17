@@ -18,6 +18,12 @@
 #define FORWARD_DEG -90
 #endif
 
+// Height of one flight of stairs in the building, in metres. A floor change
+// is confirmed when the pressure change on a landing is close to this.
+#ifndef FLIGHT_RISE_M
+#define FLIGHT_RISE_M 1.32
+#endif
+
 namespace onboard {
 
 using Snapshot = NavSnapshot;
@@ -26,14 +32,16 @@ enum Kind : uint8_t { IMU, BEGIN_RETURN };
 
 struct Message {
   Kind kind;
+  bool hasBaro;
   Sample sample;
+  BaroReading baro;
 };
 
 // The heading is only valid with the foot on the ground. Between stances the
 // last arrow stays on the screen for this long.
 constexpr uint32_t ARROW_HOLD_US = 3000000;
 
-static NavCore core{nav_t(FORWARD_DEG)};
+static NavCore core{nav_t(FORWARD_DEG), FLIGHT_RISE_M};
 static QueueHandle_t inbox;
 static portMUX_TYPE lock = portMUX_INITIALIZER_UNLOCKED;
 static Snapshot shared;
@@ -45,14 +53,17 @@ static void run(void *) {
   uint32_t arrowAt = 0;
   float arrowDeg = 0;
   bool haveArrow = false;
+  ReturnAnswer answer = ReturnAnswer::Started;
+  uint32_t requests = 0;
   for (;;) {
     if (xQueueReceive(inbox, &m, portMAX_DELAY) != pdTRUE)
       continue;
     if (m.kind == BEGIN_RETURN) {
-      core.beginReturn();
+      answer = core.beginReturn();
+      requests++;
     } else {
       const uint32_t start = micros();
-      core.feed(m.sample.us, m.sample.a, m.sample.g);
+      core.feed(m.sample.us, m.sample.a, m.sample.g, m.hasBaro ? &m.baro : nullptr);
       const uint32_t took = micros() - start;
       spent += took;
       if (took > worst)
@@ -79,6 +90,8 @@ static void run(void *) {
     s.meanUs = meanUs;
     s.worstUs = worstUs;
     s.dropped = droppedCount;
+    s.answer = answer;
+    s.requests = requests;
     portENTER_CRITICAL(&lock);
     shared = s;
     portEXIT_CRITICAL(&lock);
@@ -96,15 +109,17 @@ inline bool begin() {
   return inbox && xTaskCreatePinnedToCore(run, "nav", 8192, nullptr, 2, nullptr, 0) == pdPASS;
 }
 
-inline void push(const Sample &sample) {
-  Message m{IMU, sample};
+// One IMU sample, with the barometer reading that arrived since the last
+// sample if there was one.
+inline void push(const Sample &sample, const BaroReading *baro) {
+  Message m{IMU, baro != nullptr, sample, baro ? *baro : BaroReading{}};
   if (xQueueSend(inbox, &m, 0) != pdTRUE)
     droppedCount = droppedCount + 1;
 }
 
 // The wearer asked for the way back. `us` is the current micros().
 inline void requestReturn(uint32_t us) {
-  Message m{BEGIN_RETURN, {}};
+  Message m{BEGIN_RETURN, false, {}, {}};
   m.sample.us = us;
   xQueueSend(inbox, &m, 0);
 }

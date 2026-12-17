@@ -95,12 +95,18 @@ two floors and back, five going down one floor and back. Mix one-foot-per-step
 and alternating-feet climbing and write which in the notes. Pause three
 seconds on each landing.
 
-Record: the floor on the dashboard (barometer confirmed) and the floor on the
-OLED (stair count only) at every landing, and the stair counts.
+Before the first run, set the flight height for the wearable as well as for
+the dashboard: `-D FLIGHT_RISE_M=<flight height>` in `build_flags` of
+`firmware/platformio.ini`, then upload.
 
-Pass: the dashboard floor is right at every landing in at least 19 of 20 runs.
-Report the OLED floor separately; it is expected to be weaker and the blog
-should say by how much.
+Record: the floor on the OLED and the floor on the dashboard at every landing
+(both are confirmed by the barometer, each from its own calculation), and the
+stair counts.
+
+Pass: the OLED floor is right at every landing in at least 19 of 20 runs.
+Report the dashboard floor next to it and every landing where the two differ.
+The barometer is on the wrist for the first time here; if arm movement
+upsets it, say so and report the numbers as they are.
 
 ## T4: man-down timing
 
@@ -158,7 +164,7 @@ Pass: within 2 m of the start mark in all five runs.
 
 No extra walking: this uses the `_wearable.csv` file of every T1, T2 and T7
 run. For each run compare the last row's `x, y, steps, floor` with
-`laptop_x, laptop_y` and the dashboard's final strides and floor, and note
+`laptop_x, laptop_y, laptop_floor` and the dashboard's final strides, and note
 the largest `filter_us` and the final `dropped`.
 
 Pass: steps and floor equal, position within 0.1 m, `dropped` 0. A difference
