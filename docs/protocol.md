@@ -82,6 +82,54 @@ report lets the two be compared and is logged next to the laptop's estimate.
 
 On serial: `$` followed by 96 hexadecimal characters and a newline.
 
+## PodStatus: boot unit to wrist unit, 60 bytes, 10 per second
+
+Used only by the two-part wearable. The gateway ignores it.
+
+| Bytes | Field | Notes |
+|---|---|---|
+| 2 | magic | 0x5350 |
+| 1 | version | 1 |
+| 1 | fault | as in the frames |
+| 4 | session | as in the frames |
+| 4 | number | status counter |
+| 4 | idleMs | time since the foot last moved; drives the man-down timer on the wrist |
+| 2 | flags | 1 aligned, 2 data gap seen, 4 returning, 8 range valid, 16 barometer baseline taken, 32 stairs counted but not yet confirmed, 64 arrow valid |
+| 1 | cue | as in NavReport |
+| 1 | answer | reply to the latest return request: 0 started, 1 aligning, 2 unreliable, 3 moving, 4 no route |
+| 2 | requests | return requests handled so far |
+| 2 | arrow | turn to the next breadcrumb, 0.1°, positive to the left |
+| 4 | fromStart | cm in a straight line to the entrance |
+| 4 | path | cm walked |
+| 4 | steps | |
+| 2 | range | cm to the next breadcrumb |
+| 2 | breadcrumbs | |
+| 2 | baroHeight | cm above the start level |
+| 2 | temp10 | 0.1 °C |
+| 4 | pressure | Pa |
+| 4 | sent | frames sent to the command station |
+| 2 | txErrors | |
+| 1 | floor | confirmed by the barometer |
+| 1 | reserved | |
+| 4 | crc | CRC-32 of the first 56 bytes |
+
+The wrist unit follows the first boot unit it hears after power-up and treats
+1.5 s without a status as a fault.
+
+## Command: wrist unit to boot unit, 16 bytes
+
+| Bytes | Field | Notes |
+|---|---|---|
+| 2 | magic | 0x4353 |
+| 1 | version | 1 |
+| 1 | code | 1 begin return |
+| 4 | session | of the boot unit it is meant for |
+| 4 | number | the same for every repeat of one request |
+| 4 | crc | CRC-32 of the first 12 bytes |
+
+Sent every 100 ms until the `requests` counter in PodStatus changes, for at
+most 1.5 s. The boot unit acts once on each number.
+
 ## Other lines
 
 Lines starting with `#` are status text for people and are ignored by the

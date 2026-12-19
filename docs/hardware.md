@@ -4,15 +4,16 @@
 
 | Board | Chip | I2C address | Used for |
 |---|---|---|---|
-| MYOSA motherboard | ESP32-WROOM-32E | | sampling, alarm logic, radio, display |
-| Accelerometer + gyroscope | MPU6050 | 0x69 | foot motion (boot pod) |
-| Barometric pressure | BMP180 | 0x77 | confirming floor changes |
+| MYOSA motherboard | ESP32-WROOM-32E | | wrist unit: display, glove controls, alarm logic, radio |
+| Accelerometer + gyroscope | MPU6050 | 0x69 | foot motion (boot unit) |
+| Barometric pressure | BMP180 | 0x77 | confirming floor changes (boot unit) |
 | Light, proximity and gesture | APDS9960 | 0x39 | glove controls |
 | OLED display | SSD1306, 128 x 64 | 0x3C | status for the wearer |
+| Boot unit controller | ESP32 dev board | | sampling, navigation, radio |
 | Gateway | any ESP32 dev board | | ESP-NOW receiver on the laptop |
 
 The sensor boards connect to the motherboard's I2C port with 4-wire JST cables
-(3V3, GND, SDA, SCL) and can be chained. The bus runs at 100 kHz.
+(3V3, GND, SDA, SCL) and can be chained. The bus runs at 400 kHz.
 
 ![Bench wiring](diagrams/saathi_bench_wiring.png)
 
@@ -63,19 +64,52 @@ Not built yet: the battery chain, the motor driver and the louder alarm stage.
 The on-board buzzer is used for now. It is not expected to reach the 95 dBA at
 3 m of a PASS device; the measured level will be reported.
 
-## Boot pod link
+## Two-part wearable
+
+The MPU6050 has to be on the foot; the display and the controls have to be
+where the wearer can see and reach them. The organisers confirmed on
+18 December 2026 that additional ESP32 modules may be used as long as the
+MYOSA boards remain part of the system, so the wearable is built in two parts
+linked by ESP-NOW:
+
+| Unit | Controller | MYOSA boards on it | Firmware | Job |
+|---|---|---|---|---|
+| Boot unit | ESP32 dev board | MPU6050, BMP180 | `pio run -e boot` | sampling, navigation filter, floor confirmation, packets to the command station |
+| Wrist unit | MYOSA motherboard | OLED, APDS9960, buzzer module | `pio run -e wrist` | display, glove controls, man-down alarm |
+
+The barometer sits on the boot with the IMU, so the position and the floor
+never depend on the radio. The radio carries only a summary ten times a
+second (see `protocol.md`); a lost packet is replaced by the next one. If the
+wrist unit hears nothing for 1.5 s it shows a fault and freezes the man-down
+timer.
+
+Boot unit wiring, four jumper wires from the pin socket of the MPU6050 board:
+
+| MPU6050 board | ESP32 dev board |
+|---|---|
+| VCC | 3V3 |
+| GND | GND |
+| SDA | GPIO21 |
+| SCL | GPIO22 |
+
+The BMP180 board is chained to the MPU6050 board with a JST cable.
+
+The single-board build (`pio run -e wearable`, every board on the
+motherboard) is kept for bench work. A wired boot link (`wearable_cable`) was
+the original proposal; it is not used, because at 100 kHz the gyro of the
+kit's MPU6050 board is several times noisier (see `bringup.md`).
 
 ![Boot link options](diagrams/saathi_boot_link_options.png)
 
-The MPU6050 has to be on the foot, the rest is worn on the wrist. Two ways to
-connect them:
+## Notes on the kit as received
 
-- **Cable (as proposed).** About 1.8 m of 4-core shielded cable from the
-  MPU6050 board to the motherboard's second I2C controller at 100 kHz. Build
-  the firmware with `pio run -e wearable_cable`.
-- **Radio (current prototype).** A small ESP32 on the boot reads the MPU6050
-  and sends ESP-NOW frames. No cable to snag, but a second controller and
-  battery on the wearer.
+- The MPU6050 board answers at 0x69 with identity 0x70 (an MPU6500-family
+  part). The firmware accepts 0x68 and 0x70.
+- The APDS9960 board reports identity 0x9E.
+- Each sensor board has two JST connectors for the chain and a 4-pin socket
+  (SCL, SDA, GND, VCC) that takes ordinary jumper wires.
+- The buzzer is a separate 3-pin module that plugs onto the motherboard
+  header; it is driven from GPIO12.
 
 ## Electrical checklist
 

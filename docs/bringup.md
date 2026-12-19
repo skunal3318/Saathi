@@ -85,8 +85,21 @@ The wearable sends the same data over USB as over the radio, so this works with
 just the motherboard. Expected: about 200 samples and 10 barometer readings
 every second, the largest gap under 8 ms, nothing lost, and "Link is clean".
 
-If the largest gap is above 8 ms, the shared bus is too busy at 100 kHz. Set
-`-D I2C_HZ=400000` in `firmware/platformio.ini`, upload again and repeat.
+The bus runs at 400 kHz and the IMU is read once every 5 ms by the ESP32's own
+clock, with nothing else sent to it in between. This matters on the MYOSA
+MPU6050 board: every transaction with the chip shows up in its gyro output.
+Measured at rest on our kit (`pio run -e imunoise -t upload`, 400 samples per
+case):
+
+| How the IMU is read | Gyro noise X / Y / Z (deg/s) | Largest (deg/s) |
+|---|---|---|
+| Asking for the data-ready flag between samples, 100 kHz | 3.8 / 12.8 / 4.3 | 71 |
+| One read per sample, 100 kHz | 1.8 / 3.4 / 0.9 | 36 |
+| One read per sample, 400 kHz | 0.4 / 0.3 / 0.2 | 2.4 |
+| The same with constant barometer traffic in between | 0.4 / 0.3 / 0.2 | 2.9 |
+
+Traffic addressed to the other boards does no harm. If the board test ever
+shows gyro noise above about 1 deg/s at rest, run the noise check first.
 
 Each second the wearable also prints a line starting `# SAATHI nav`, and
 `check_link` shows the same under each row as `wearable: ...`. Check two
@@ -137,6 +150,31 @@ motherboard from a power bank.
 
 Same expectations as step 4. Walk away with the wearable and note the distance
 at which packets start to be lost.
+
+## Step 6b: two-part wearable
+
+Wire the boot unit as in `hardware.md` (MPU6050 board to an ESP32 dev board
+with four jumper wires, BMP180 chained to it) and leave the OLED, the
+APDS9960 and the buzzer on the motherboard.
+
+    cd firmware
+    pio run -e boot  -t upload --upload-port /dev/ttyUSB0     # ESP32 dev board
+    pio run -e wrist -t upload --upload-port /dev/ttyUSB1     # MYOSA motherboard
+    cd ..
+    python3 tools/check_link.py --port /dev/ttyUSB0 --seconds 15
+    pio device monitor -p /dev/ttyUSB1 -b 460800
+
+The boot unit must pass the same check as in step 4. The wrist unit prints one
+line a second, `# SAATHI wrist link ok 10/s boot ok ...`. Check that:
+
+- the OLED goes from HOLD STILL to the distance screen;
+- the buzzer starts after the sensor boards have been still for 20 s and
+  stops when the MPU6050 board is moved;
+- pulling the boot unit's power gives FAULT within 2 s, and it recovers;
+- a 2 s press of the button gives "no route recorded yet" on the bottom line.
+
+Only one program can read a serial port at a time. A monitor left open on the
+same port makes `check_link` report damaged lines and no samples.
 
 ## Step 7: calibrate, then walk
 

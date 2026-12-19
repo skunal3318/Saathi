@@ -5,6 +5,13 @@
 // Event: a 20-byte notice for alarm and control actions taken on the wearable.
 // NavReport: the position and guidance computed on the wearable itself, 48
 //        bytes, twice a second.
+//
+// Two more packets are used only when the wearable is split into a boot unit
+// (IMU, barometer, navigation) and a wrist unit (display, glove controls,
+// alarm). The gateway ignores both.
+// PodStatus: everything the wrist unit shows and how long the foot has been
+//        still, 60 bytes, ten times a second.
+// Command: a request from the wrist unit to the boot unit, 16 bytes.
 #pragma once
 #include <Arduino.h>
 #include <WiFi.h>
@@ -64,8 +71,51 @@ struct NavReport {
   uint32_t crc = 0;
 };
 
+struct PodStatus {
+  enum : uint16_t {
+    ALIGNED = 1,
+    GAP = 2,
+    RETURNING = 4,
+    HAS_RANGE = 8,
+    BARO_READY = 16,
+    STAIRS_PENDING = 32,
+    ARROW = 64, // arrowDdeg is recent enough to draw
+  };
+  uint16_t magic = 0x5350;
+  uint8_t version = 1, fault = 0; // fault as in Frame
+  uint32_t session = 0, number = 0;
+  uint32_t idleMs = 0;       // time since the foot last moved
+  uint16_t flags = 0;
+  uint8_t cue = 0;           // Cue in guide.h
+  uint8_t answer = 0;        // ReturnAnswer to the latest return request
+  uint16_t requests = 0;     // return requests handled so far
+  int16_t arrowDdeg = 0;     // 0.1 degree, positive = left
+  int32_t fromStartCm = 0;   // straight-line distance to the entrance
+  uint32_t pathCm = 0;
+  uint32_t steps = 0;
+  uint16_t rangeCm = 0;      // distance to the next breadcrumb
+  uint16_t breadcrumbs = 0;
+  int16_t baroHeightCm = 0;  // above the start level
+  int16_t temp10 = 0;
+  int32_t pressure = 0;      // Pa
+  uint32_t sent = 0;         // frames sent to the command station
+  uint16_t txErrors = 0;
+  int8_t floor = 0;          // confirmed by the barometer
+  uint8_t reserved = 0;
+  uint32_t crc = 0;
+};
+
+struct Command {
+  enum : uint8_t { BEGIN_RETURN = 1 };
+  uint16_t magic = 0x4353;
+  uint8_t version = 1, code = 0;
+  uint32_t session = 0; // of the boot unit it is meant for
+  uint32_t number = 0;  // repeats of one request carry the same number
+  uint32_t crc = 0;
+};
+
 static_assert(sizeof(Sample) == 16 && sizeof(Frame) == 196 && sizeof(Event) == 20 &&
-                  sizeof(NavReport) == 48,
+                  sizeof(NavReport) == 48 && sizeof(PodStatus) == 60 && sizeof(Command) == 16,
               "Unexpected wire layout");
 
 // CRC-32 (IEEE), the same polynomial as zlib.crc32 on the laptop side.

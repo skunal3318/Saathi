@@ -30,8 +30,10 @@ def main():
     total = worst = 0
     print("  s   bytes  samples  baro  max gap ms  lost  bad  events")
     with serial.Serial(args.port, args.baud, timeout=0.05, exclusive=True) as port:
+        port.reset_input_buffer()  # bytes left over from before the port was opened
         start = time.monotonic()
         previous = None
+        began = None  # the board restarts when the port opens; time the rate from its first sample
         for second in range(1, int(args.seconds) + 1):
             count = baro = nbytes = 0
             gap = 0.0
@@ -39,6 +41,8 @@ def main():
                 chunk = port.read(max(1, port.in_waiting))
                 nbytes += len(chunk)
                 for row in decoder.feed(chunk):
+                    if began is None:
+                        began = time.monotonic()
                     count += 1
                     baro += row[8] is not None
                     if previous is not None:
@@ -61,7 +65,7 @@ def main():
                 print("Wearable fault:", decoder.fault)
                 break
 
-    rate = total / args.seconds
+    rate = total / max(start + args.seconds - began, 1.0) if began else 0.0
     print(f"\n{total} samples, {rate:.1f} per second, largest gap {worst * 1000:.1f} ms, "
           f"{decoder.lost} packets lost, {decoder.invalid} damaged lines")
     if not total:

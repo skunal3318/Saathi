@@ -13,6 +13,13 @@
 // breadcrumb. A long press of the button starts the return. Build with
 // -D ONBOARD_NAV=0 (environment wearable_stream) to leave this out.
 //
+// Built with -D BOOT_UNIT=1 (environment boot) the same firmware runs on a
+// plain ESP32 in the boot pod with only the MPU6050 and BMP180 boards. It
+// keeps the sampling, the navigation and the packets to the command station,
+// and leaves the display, the glove controls and the alarm to the wrist unit
+// (wrist.cpp), which it keeps informed with a PodStatus packet ten times a
+// second.
+//
 // The IMU and BMP180 must be present. The OLED and the proximity sensor are
 // detected at start-up and the firmware runs without them, so the same build
 // works on a bare ESP32 with breakout modules.
@@ -32,6 +39,13 @@
 #endif
 #if ONBOARD_NAV
 #include "onboard_nav.h"
+#endif
+
+#ifndef BOOT_UNIT
+#define BOOT_UNIT 0
+#endif
+#if BOOT_UNIT && !ONBOARD_NAV
+#error "The boot unit needs the on-board navigation"
 #endif
 
 using namespace saathi;
@@ -85,7 +99,7 @@ static void transmit() {
 
 // ESP-NOW broadcasts are not acknowledged, so each event goes out three times.
 // The station drops the repeats by event number.
-static void notify(Notice notice) {
+[[maybe_unused]] static void notify(Notice notice) {
   if (notice == Notice::None)
     return;
   for (auto &slot : outbox) {
@@ -173,7 +187,7 @@ static bool startSensors() {
   return true;
 }
 
-static void draw(uint32_t ms) {
+[[maybe_unused]] static void draw(uint32_t ms) {
   if (!screen.present)
     return;
   ScreenData data;
@@ -198,6 +212,81 @@ static void draw(uint32_t ms) {
   screen.commit();
 }
 
+#if BOOT_UNIT
+// Requests from the wrist unit. Runs in the Wi-Fi task: note the request and
+// leave the rest to the loop.
+static volatile bool returnWanted;
+
+static void receive(const esp_now_recv_info_t *, const uint8_t *data, int len) {
+  static uint32_t handled = 0;
+  if (len != sizeof(Command))
+    return;
+  Command c;
+  memcpy(&c, data, sizeof c);
+  if (c.magic != 0x4353 || c.version != 1 || c.crc != checksum(c) ||
+      c.session != frame.session || c.number == handled)
+    return;
+  handled = c.number;
+  if (c.code == Command::BEGIN_RETURN)
+    returnWanted = true;
+}
+
+// What the wrist unit needs for its screen and its man-down timer.
+static void sendStatus(uint32_t idleMs) {
+  static uint32_t number = 0;
+  const onboard::Snapshot nav = onboard::snapshot();
+  const NavView &v = nav.view;
+  PodStatus s;
+  s.fault = frame.fault;
+  s.session = frame.session;
+  s.number = number++;
+  s.idleMs = idleMs;
+  s.flags = (v.aligned ? PodStatus::ALIGNED : 0) | (v.gap ? PodStatus::GAP : 0) |
+            (v.returning ? PodStatus::RETURNING : 0) | (v.hasRange ? PodStatus::HAS_RANGE : 0) |
+            (v.baroReady ? PodStatus::BARO_READY : 0) |
+            (v.stairsPending ? PodStatus::STAIRS_PENDING : 0) |
+            (nav.arrow ? PodStatus::ARROW : 0);
+  s.cue = uint8_t(v.cue);
+  s.answer = uint8_t(nav.answer);
+  s.requests = uint16_t(nav.requests);
+  s.arrowDdeg = lroundf(nav.arrowDeg * 10);
+  s.fromStartCm = lroundf(v.fromStart * 100);
+  s.pathCm = lroundf(v.path * 100);
+  s.steps = v.steps;
+  s.rangeCm = v.hasRange ? min(lroundf(v.range * 100), 65535L) : 0;
+  s.breadcrumbs = v.breadcrumbs;
+  s.baroHeightCm = constrain(lroundf(v.baroHeight * 100), -32000L, 32000L);
+  s.temp10 = temp10;
+  s.pressure = pressurePa;
+  s.sent = frame.number;
+  s.txErrors = frame.txErrors;
+  s.floor = constrain(v.floor, -120, 120);
+  s.crc = checksum(s);
+  esp_now_send(broadcast, reinterpret_cast<const uint8_t *>(&s), sizeof s);
+}
+
+// Every 20 ms. The alarm, the controls and the display are on the wrist unit;
+// this side reports how long the foot has been still and passes on requests.
+static void tick(uint32_t ms) {
+  static uint32_t lastMotion = 0, statusAt = 0, reported = 0;
+  if (movedSinceTick || !sensorsOk)
+    lastMotion = ms;
+  movedSinceTick = false;
+  if (returnWanted) {
+    returnWanted = false;
+    onboard::requestReturn(micros());
+  }
+  if (ms - statusAt >= 100) {
+    statusAt = ms;
+    sendStatus(ms - lastMotion);
+  }
+  if (sensorsOk && ms - reported >= 500) {
+    reported = ms;
+    sendNavReport(onboard::snapshot());
+  }
+  digitalWrite(PIN_LED, sensorsOk ? ms % 2000 < 40 : ms % 400 < 200);
+}
+#else
 // Alarm logic, outputs and screen content. Runs every 20 ms and never touches
 // the I2C bus.
 static void tick(uint32_t ms) {
@@ -231,6 +320,7 @@ static void tick(uint32_t ms) {
     draw(ms);
   }
 }
+#endif
 
 // One short bus transaction in the gap after an IMU sample.
 static void useSpareBusTime(uint32_t now) {
@@ -390,6 +480,10 @@ void setup() {
   peer.ifidx = WIFI_IF_STA;
   if (esp_now_add_peer(&peer) != ESP_OK)
     haltBoard("peer");
+#if BOOT_UNIT
+  if (esp_now_register_recv_cb(receive) != ESP_OK)
+    haltBoard("callback");
+#endif
 
   Wire.begin(PIN_SDA, PIN_SCL, I2C_HZ);
   Wire.setTimeOut(20);
@@ -428,19 +522,15 @@ void loop() {
     return recover(ms);
 
   const uint32_t now = micros();
+  // One read every 5 ms by our own clock, and nothing else sent to the IMU in
+  // between: asking it whether a sample is ready disturbs its gyro.
   if (int32_t(now - pollAt) >= 0) {
-    bool ready = false;
-    if (!imu.dataReady(ready))
-      return fail("IMU status", 1);
-    if (ready) {
-      // The next sample is due 5 ms from now; no point asking before then.
-      pollAt = now + 4300;
-      sample(now);
-      if (sensorsOk)
-        useSpareBusTime(micros());
-    } else {
-      pollAt = now + 300;
-    }
+    pollAt += 5000;
+    if (int32_t(now - pollAt) >= 0)
+      pollAt = now + 5000; // fell behind (radio, display); start a fresh schedule
+    sample(now);
+    if (sensorsOk)
+      useSpareBusTime(micros());
   }
   if (sensorsOk && micros() - prevSample > 100000)
     return fail("IMU stalled", 1);

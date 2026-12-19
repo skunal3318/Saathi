@@ -5,7 +5,7 @@
 #include <Arduino.h>
 
 #ifndef I2C_HZ
-#define I2C_HZ 100000
+#define I2C_HZ 400000
 #endif
 
 constexpr int PIN_SDA = 21;

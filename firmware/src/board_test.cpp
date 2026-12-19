@@ -44,15 +44,19 @@ void setup() {
   Wire.setTimeOut(20);
   delay(300);
 
-  haveImu = imu.find() && imu.configure();
+  const bool imuFound = imu.find();
+  haveImu = imuFound && imu.configure();
   haveBaro = baro.begin();
   prox.begin();
   screen.begin();
   Serial.println("\nSAATHI board test");
   if (haveImu)
     Serial.printf("IMU        ok at 0x%02X, id 0x%02X\n", imu.address, imu.id);
+  else if (imuFound)
+    Serial.printf("IMU        found at 0x%02X, id 0x%02X, but did not accept its settings\n",
+                  imu.address, imu.id);
   else
-    Serial.println("IMU        MISSING");
+    Serial.println("IMU        MISSING (no answer at 0x69 or 0x68)");
   Serial.printf("Barometer  %s\n", haveBaro ? "ok" : "MISSING");
   if (prox.present)
     Serial.printf("Proximity  ok, id 0x%02X\n", prox.id);
@@ -65,12 +69,14 @@ void setup() {
 void loop() {
   static uint32_t report = 0, inputs = 0, samples = 0, firstSample = 0, lastSample = 0;
   static float sumA = 0, maxGyro = 0;
+  static float sumG[3] = {0, 0, 0}, sumG2 = 0; // for the gyro offset and noise
   static uint8_t proximity = 0;
 
-  if (haveImu) {
-    bool ready = false;
+  static uint32_t due = 0;
+  if (haveImu && int32_t(micros() - due) >= 0) {
+    due = micros() + 5000; // one read every 5 ms, as the wearable does
     int16_t a[3], g[3];
-    if (imu.dataReady(ready) && ready && imu.read(a, g)) {
+    if (imu.read(a, g)) {
       lastSample = micros();
       if (!samples++)
         firstSample = lastSample;
@@ -79,6 +85,10 @@ void loop() {
       float rate = sqrtf(float(g[0]) * g[0] + float(g[1]) * g[1] + float(g[2]) * g[2]) / 16.4f;
       if (rate > maxGyro)
         maxGyro = rate;
+      for (int j = 0; j < 3; j++) {
+        sumG[j] += g[j] / 16.4f;
+        sumG2 += (g[j] / 16.4f) * (g[j] / 16.4f);
+      }
     }
   }
 
@@ -114,6 +124,14 @@ void loop() {
     float hz = samples > 1 ? (samples - 1) * 1e6f / (lastSample - firstSample) : 0;
     float meanA = samples ? sumA / samples : 0;
     Serial.printf("IMU %.1f Hz |a| %.2f m/s2 gyro max %.1f dps | ", hz, meanA, maxGyro);
+    if (samples) {
+      // Offset: the average reading on each axis, which should be near zero at
+      // rest. Noise: how much the readings scatter around that average.
+      const float mx = sumG[0] / samples, my = sumG[1] / samples, mz = sumG[2] / samples;
+      const float spread = sumG2 / samples - (mx * mx + my * my + mz * mz);
+      Serial.printf("gyro offset %+.1f %+.1f %+.1f dps noise %.2f | ", mx, my, mz,
+                    sqrtf(spread > 0 ? spread : 0));
+    }
     if (baroOk)
       Serial.printf("BMP %d Pa %.1f C | ", pa, t10 * 0.1);
     else
@@ -142,6 +160,7 @@ void loop() {
       screen.flush();
     }
     samples = 0;
-    sumA = maxGyro = 0;
+    sumA = maxGyro = sumG2 = 0;
+    sumG[0] = sumG[1] = sumG[2] = 0;
   }
 }

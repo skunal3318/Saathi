@@ -35,12 +35,13 @@ be relied on for safety.
 
 | Part | State |
 |---|---|
-| 200 Hz IMU and 10 Hz barometer acquisition, ESP-NOW link, gateway | working on ESP32 dev boards with breakout sensors; ported to the MYOSA board addresses, not yet run on the kit |
+| 200 Hz IMU and 10 Hz barometer acquisition, ESP-NOW link, gateway | working on the MYOSA kit: 200 samples per second, largest gap about 6 ms, no packets lost on the bench |
 | Navigation filter, stair and floor logic, breadcrumb return guidance | working in Python on the laptop, live and in replay |
 | Navigation filter in C++ for the ESP32 | checked against the Python filter on 29 recordings; on an ESP32 it takes about 0.14 ms per sample inside the full firmware, against 5 ms available |
 | Position computed on the wearable | working on the breakout prototype: on a recorded walk it agrees with the laptop to about 2 cm (`data/onboard_nav`); not yet run on the kit |
 | Distance, floor and return arrow on the wearable's own OLED | written; the code gives the same guidance cues as the dashboard on a recorded walk, and every screen is drawn and checked on the laptop; not yet run on the kit |
-| Man-down alarm on the wearable (OLED, gestures, buzzer) | written, logic tested on the laptop, not yet run on the kit |
+| Man-down alarm on the wearable (OLED, gestures, buzzer) | working on the kit on the bench: pre-alarm at 20 s, alarm at 30 s, cancelled by motion, gesture or button |
+| Two-part wearable: boot unit (MPU6050, BMP180) and wrist unit (motherboard, OLED, APDS9960, buzzer) linked by ESP-NOW | working on the bench with the kit's boards; not yet worn |
 | Battery supply, vibration motor, louder alarm | designed, not built |
 
 ## Repository layout
