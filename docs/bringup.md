@@ -211,7 +211,9 @@ If the arrow is wrong by a fixed angle, the sensor is mounted differently from
 the old shoe rig. The setting is the angle from the sensor's X axis to the
 direction the toe points: `--forward-deg` for the dashboard and
 `-D FORWARD_DEG=...` in `build_flags` of `firmware/platformio.ini` for the
-wearable. The default for both is -90.
+wearable. The dashboard's default is -90, the value of the old shoe rig. The
+firmware is built with -115, found for the printed shoe mount from the walks
+in `data/kit_walks`, so run the dashboard with `--forward-deg -115`.
 
 The measurements for the blog and the final demo are listed, run by run, in
 [validation_plan.md](validation_plan.md).

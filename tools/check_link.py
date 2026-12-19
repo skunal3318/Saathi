@@ -30,6 +30,11 @@ def main():
     total = worst = 0
     print("  s   bytes  samples  baro  max gap ms  lost  bad  events")
     with serial.Serial(args.port, args.baud, timeout=0.05, exclusive=True) as port:
+        # A CP2102 adapter can come up at the wrong speed the first time its
+        # port is opened after plugging in. Setting the speed again puts it
+        # right.
+        port.baudrate = 115200
+        port.baudrate = args.baud
         port.reset_input_buffer()  # bytes left over from before the port was opened
         start = time.monotonic()
         previous = None

@@ -101,6 +101,24 @@ kit's MPU6050 board is several times noisier (see `bringup.md`).
 
 ![Boot link options](diagrams/saathi_boot_link_options.png)
 
+## Shoe mount
+
+`hardware/boot_mount/boot_mount.scad` is a printed plate for the two sensor
+boards of the boot unit. Each board is screwed to four posts on its 1.5 inch
+hole pattern with M3 screws, 11.5 mm above the plate so that its header pins
+touch nothing. The plate sits on the toe area ahead of the laces on a piece of
+foam, held by a strap through the two side ears and a tie from the rear tab
+to the first lace crossing. The ESP32 is tied down separately and its jumper
+wires are tied to the rear tab.
+
+Printed in PLA: 0.2 mm layers, 4 walls, 5 top and bottom layers, 25 % gyroid
+infill, no supports, about 20 g.
+
+![Shoe mount](../hardware/boot_mount/preview.png)
+
+The board may sit at a tilt; the filter measures the tilt at every start. The
+direction the board faces is set once (`FORWARD_DEG`, see `bringup.md`).
+
 ## Notes on the kit as received
 
 - The MPU6050 board answers at 0x69 with identity 0x70 (an MPU6500-family
