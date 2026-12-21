@@ -41,15 +41,17 @@ stand-still:
 
     python3 -u dashboard/saathi_dashboard.py --port /dev/ttyUSB1 --rise <flight height>
 
-Four files appear in `data/live/` for each run. Move them, straight after the
-run, into a folder for that test and give them a name that says what it was:
+Four files appear in `data/live/` for each run. `tools/run_test.py` does the
+rest: it starts the dashboard, and when the window is closed it moves the
+files into a folder for that test, asks for the end offset and a note, and
+adds a line to the run log `data/kit_runs/run_log.csv`:
 
-    mkdir -p data/kit_runs/t1_loop
-    mv data/live/live_* data/kit_runs/t1_loop/
+    python3 tools/run_test.py t1_loop --route "hall rectangle" --length 40
 
-Keep a run log, `data/kit_runs/run_log.csv`, with one line per run:
+    date,test,run,wearer,route,true_length_m,end_offset_m,floor_true,recording,notes
 
-    date,test,run,wearer,route,true_length_m,end_offset_m,floor_true,notes
+Restart the boot unit on the start mark before each run, so that the wearable
+and the laptop start from the same place.
 
 `end_offset_m` is the distance, measured on the floor with the tape, between
 the start mark and where the instrumented foot actually stopped. It is
@@ -125,8 +127,14 @@ Pass: 20 s and 30 s within 1 s in every trial, and every behaviour as listed.
 
 Three conditions: bare hand, leather work glove, structural firefighting
 glove if one can be borrowed (otherwise a thick dark fabric glove, and say so).
-For each, 50 swipes and 20 three-second holds, at a natural pace, with the
-wearable in pre-alarm for the swipes. Count recognised, missed and wrong.
+For each, 50 swipes and 20 three-second holds, at a natural pace. Count
+recognised, missed and wrong.
+
+`python3 tools/gesture_test.py <condition>` runs the trials: it prompts for
+one gesture at a time and reads the line the wrist unit prints on USB for
+every swipe and hold it recognises. The boot unit stays switched off, so the
+count is of the gesture detector alone; that a swipe cancels a pre-alarm and
+a hold clears an alarm is checked in T4.
 
 Also leave the wrist unit running for 30 minutes while walking and working
 with the arms, with nobody trying to gesture, and count false swipes and

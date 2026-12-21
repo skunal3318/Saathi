@@ -211,6 +211,14 @@ static void tick(uint32_t ms) {
   // zero taken as the background would make an empty room look like a hand.
   if (prox.present && int32_t(ms - proxFrom) >= 0 && prox.read(proximity)) {
     const Input seen = hover.step(ms, proximity);
+    // Every gesture is reported on USB, whatever the alarm state does with
+    // it, so tools/gesture_test.py can count recognised and missed ones.
+    if (seen == Input::Swipe || seen == Input::Hold) {
+      char line[40];
+      const int n = snprintf(line, sizeof line, "# SAATHI glove %s prox %u\n",
+                             seen == Input::Swipe ? "swipe" : "hold", unsigned(proximity));
+      sendUsb(line, n);
+    }
     if (in == Input::None)
       in = seen;
   }

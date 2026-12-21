@@ -387,11 +387,11 @@ def main():
             port = stack.enter_context(
                 serial.Serial(args.port, args.baud, timeout=0.025, exclusive=True)
             )
-            # A CP2102 adapter can come up at the wrong speed the first time
-            # its port is opened after plugging in. Setting the speed again
-            # puts it right.
-            port.baudrate = 115200
-            port.baudrate = args.baud
+            # With the CP2102 adapters the first opening of a port after
+            # plugging in can deliver garbled bytes; the second one is clean.
+            port.close()
+            time.sleep(0.3)
+            port.open()
             port.reset_input_buffer()
             files = loggers(stack, args.log_dir)
             imu, combined, health, device_log = map(csv.writer, files)

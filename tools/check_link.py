@@ -30,11 +30,6 @@ def main():
     total = worst = 0
     print("  s   bytes  samples  baro  max gap ms  lost  bad  events")
     with serial.Serial(args.port, args.baud, timeout=0.05, exclusive=True) as port:
-        # A CP2102 adapter can come up at the wrong speed the first time its
-        # port is opened after plugging in. Setting the speed again puts it
-        # right.
-        port.baudrate = 115200
-        port.baudrate = args.baud
         port.reset_input_buffer()  # bytes left over from before the port was opened
         start = time.monotonic()
         previous = None
@@ -57,6 +52,16 @@ def main():
             decoder.events.clear()
             print(f"{second:3d}  {nbytes:6d}  {count:7d}  {baro:4d}  {gap * 1000:10.1f}  "
                   f"{decoder.lost:4d}  {decoder.invalid:3d}  {events}")
+            # Seen with the CP2102 adapters: the first time a port is opened
+            # after plugging in, bytes arrive but none decode, and the second
+            # time it works. So open it a second time.
+            if second == 2 and not total and not count and nbytes > 1000:
+                print("     nothing decodes; opening the port again")
+                port.close()
+                time.sleep(0.3)
+                port.open()
+                port.reset_input_buffer()
+                began = None
             total += count
             worst = max(worst, gap)
             w = decoder.device

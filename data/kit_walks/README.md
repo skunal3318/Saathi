@@ -38,3 +38,25 @@ offset was not measured, so the end distances are not accuracy figures.
 
 The second recording ends with an IMU fault. That is the sensor boards being
 unplugged after the walk, not a fault during it.
+
+## Stair run with the kit
+
+21 December 2026, same hardware, sensor boards on the printed mount on the
+toe of the shoe, boot firmware with the forward setting -115. One flight of
+seven risers up, 10 s on the landing, down again, 10 s at the bottom. The boot
+unit was restarted at the bottom before the run. Recording
+`live_20261221_200557`.
+
+| | Laptop | Wearable |
+|---|---|---|
+| Floor +1 on the landing | at 42.9 s | first report at 43.2 s |
+| Floor 0 at the bottom | at 78.3 s | first report at 78.7 s |
+| Stairs counted | 7 up, 7 down | |
+| Height from the stair count on the landing | +1.36 m | +1.36 m |
+| Pressure change on the landing / back down | +1.33 m / -1.35 m | |
+| Height from the stair count at the end | | -0.12 m |
+| Final position | -0.02, +0.08 m | 0.00, +0.10 m |
+
+No packets were lost on the radio, no samples were dropped by the filter
+(248 µs at most per sample), and no IMU read had to be skipped: every sample
+is 5 ms after the one before.

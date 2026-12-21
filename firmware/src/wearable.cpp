@@ -66,6 +66,8 @@ static const char *faultText = "starting";
 // Sampling state
 static uint32_t pollAt, prevSample, maxGap, sampleSeq, reportAt;
 static int used, imuCount, baroCount;
+static uint32_t imuSkips, baroSkips; // readings lost to a failed bus transaction
+static int baroFailures;             // barometer cycles failed in a row
 static int baroStage, pressurePa, temp10;
 static uint32_t baroCycle, baroReady;
 static float accelMean = 2048;
@@ -177,7 +179,7 @@ static bool startSensors() {
     return fail("IMU configuration", 3), false;
   frame = Frame();
   frame.session = esp_random() | 1u;
-  used = imuCount = baroCount = baroStage = 0;
+  used = imuCount = baroCount = baroStage = baroFailures = 0;
   sampleSeq = maxGap = 0;
   baroFresh = false;
   pollAt = prevSample = baroCycle = reportAt = micros();
@@ -322,13 +324,22 @@ static void tick(uint32_t ms) {
 }
 #endif
 
+// A barometer step that fails gives up that reading; the next cycle starts
+// 100 ms later. Five lost in a row is a fault.
+static void baroFailed(const char *why) {
+  baroStage = 0;
+  baroSkips++;
+  if (++baroFailures >= 5)
+    fail(why, 2);
+}
+
 // One short bus transaction in the gap after an IMU sample.
 static void useSpareBusTime(uint32_t now) {
   static uint32_t proxAt = 0;
   if (!baroStage && int32_t(now - baroCycle) >= 0) {
     baroCycle = now + 100000;
     if (!baro.startTemperature())
-      return fail("BMP180 command", 2);
+      return baroFailed("BMP180 command");
     baroReady = micros() + 6000;
     baroStage = 1;
     return;
@@ -336,16 +347,17 @@ static void useSpareBusTime(uint32_t now) {
   if (baroStage && int32_t(now - baroReady) >= 0) {
     bool busy;
     if (!baro.converting(busy) || busy)
-      return fail("BMP180 busy", 2);
+      return baroFailed("BMP180 busy");
     if (baroStage == 1) {
       if (!baro.readTemperature() || !baro.startPressure())
-        return fail("BMP180 temperature", 2);
+        return baroFailed("BMP180 temperature");
       baroReady = micros() + 27000;
       baroStage = 2;
     } else {
       if (!baro.readPressure(pressurePa, temp10))
-        return fail("BMP180 pressure", 2);
+        return baroFailed("BMP180 pressure");
       baroStage = 0;
+      baroFailures = 0;
       baroCount++;
       frame.pressure = pressurePa;
       frame.temp10 = temp10;
@@ -369,11 +381,15 @@ static void useSpareBusTime(uint32_t now) {
 }
 
 static void sample(uint32_t now) {
+  // A read that fails once is skipped, not treated as a fault: on the boot
+  // the wires move with every step and a contact can open for a moment. The
+  // navigation accepts gaps up to 100 ms; if the IMU stays silent that long
+  // the loop reports "IMU stalled" and the sensors are started again.
   Sample &s = frame.samples[used];
-  if (!imu.read(s.a, s.g))
-    return fail("IMU read", 1);
-  if (!(s.a[0] | s.a[1] | s.a[2] | s.g[0] | s.g[1] | s.g[2]))
-    return fail("IMU all zero", 1);
+  if (!imu.read(s.a, s.g) || !(s.a[0] | s.a[1] | s.a[2] | s.g[0] | s.g[1] | s.g[2])) {
+    imuSkips++;
+    return;
+  }
   s.us = now;
   if (!used)
     frame.first = sampleSeq;
@@ -410,15 +426,18 @@ static void report(uint32_t now) {
     return;
   const float seconds = (now - reportAt) * 1e-6f;
   reportAt = now;
-  if (!imu.configIntact())
+  // Asked twice, so that one failed transaction is not taken for a chip that
+  // lost its settings.
+  if (!imu.configIntact() && !imu.configIntact())
     return fail("IMU settings lost", 3);
-  if (!baro.identify() || !baroCount)
+  if ((!baro.identify() && !baro.identify()) || !baroCount)
     return fail("BMP180 stopped", 2);
   char line[200];
   int n = snprintf(line, sizeof line,
-                   "# SAATHI imu %.1f Hz bmp %.1f Hz gap %.1f ms %d Pa %.1f C tx-err %u %s still %lu s prox %u\n",
+                   "# SAATHI imu %.1f Hz bmp %.1f Hz gap %.1f ms %d Pa %.1f C tx-err %u skipped %lu+%lu %s still %lu s prox %u\n",
                    imuCount / seconds, baroCount / seconds, maxGap * 0.001f, pressurePa,
-                   temp10 * 0.1f, unsigned(frame.txErrors), name(manDown.mode()),
+                   temp10 * 0.1f, unsigned(frame.txErrors), (unsigned long)imuSkips,
+                   (unsigned long)baroSkips, name(manDown.mode()),
                    (unsigned long)(manDown.stillMs(millis()) / 1000), unsigned(proximity));
   sendUsb(line, min(n, int(sizeof line) - 1));
 #if ONBOARD_NAV

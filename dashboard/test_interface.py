@@ -19,6 +19,10 @@ class Port:
         pass
     def reset_input_buffer(self):
         pass
+    def close(self):
+        pass
+    def open(self):
+        pass
     def read(self,size):
         if self.n in (400,7600,8000):
             canvas=plt.gcf().canvas

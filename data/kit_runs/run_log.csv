@@ -1,0 +1,26 @@
+date,test,run,wearer,route,true_length_m,end_offset_m,floor_true,recording,notes
+2026-12-21,t3_stairs,1,KY,"home stairs, 7 risers, up and back",,,0,live_20261221_201649_406523,every step
+2026-12-21,t3_stairs,2,KY,"home stairs, 7 risers, up and back",,,0,live_20261221_201847_023012,every step
+2026-12-21,t3_stairs,3,KY,"home stairs, 7 risers, up and back",,,0,live_20261221_202042_900164,every step
+2026-12-21,t3_stairs,4,KY,"home stairs, 7 risers, up and back",,,0,live_20261221_202229_841759,every step
+2026-12-21,t3_stairs,5,KY,"home stairs, 7 risers, up and back",,,0,live_20261221_202418_344734,every step
+2026-12-21,t3_stairs,6,KY,"home stairs, 7 risers, up and back",,,0,live_20261221_202603_012807,alternating
+2026-12-21,t3_stairs,7,KY,"home stairs, 7 risers, up and back",,,0,live_20261221_202844_963132,alternating
+2026-12-21,t3_stairs,8,KY,"home stairs, 7 risers, up and back",,,0,live_20261221_203030_930808,"alternating; power bank ran out after the landing, no descent recorded"
+2026-12-21,t3_stairs,9,KY,"home stairs, 7 risers, up and back",,,0,live_20261221_202743_243971,"aborted after 11 s, no live data (power bank); recorded between runs 6 and 7"
+2026-12-21,t3_stairs,10,KY,"home stairs, 7 risers, up and back",,,0,live_20261221_203233_004559,"aborted on the stairs after 25 s, sensor fault as the power bank ran out; recorded after run 8"
+2026-12-21,t4_mandown,1,KY,"desk, 10 timing trials",,,,live_20261221_204747_613753,10 trials
+2026-12-21,t4_mandown,2,KY,"desk, 10 timing trials",,,,live_20261221_204908_770748,10 trails
+2026-12-21,t4_mandown,3,KY,"desk, 10 timing trials",,,,live_20261221_205041_274387,10 trails
+2026-12-21,t4_mandown,4,KY,"desk, 10 timing trials",,,,live_20261221_205153_051929,10 trails
+2026-12-21,t4_mandown,5,KY,"desk, 10 timing trials",,,,live_20261221_205309_112117,10 trails
+2026-12-21,t4_mandown,6,KY,"desk, 10 timing trials",,,,live_20261221_205433_087151,10 trails
+2026-12-21,t4_mandown,7,KY,"desk, 10 timing trials",,,,live_20261221_205541_621572,10 trails
+2026-12-21,t4_mandown,8,KY,"desk, 10 timing trials",,,,live_20261221_205701_755464,10 trails
+2026-12-21,t4_mandown,9,KY,"desk, 10 timing trials",,,,live_20261221_211359_451102,10 trails
+2026-12-21,t4_mandown,10,KY,"desk, 10 timing trials",,,,live_20261221_211502_646764,10 trails
+2026-12-21,t4_mandown,11,KY,"desk, 10 timing trials",,,,live_20261221_211609_121903,10 trails
+2026-12-21,t4_mandown,12,KY,"desk, 10 timing trials",,,,live_20261221_211713_526378,10 trails
+2026-12-21,t4_mandown,13,KY,,,,,live_20261221_215315_478812,trials
+2026-12-21,t4_mandown,14,KY,,,,,live_20261221_220100_560875,all worked
+2026-12-21,t5_gestures,1,KY,bare,,,,gestures_bare_20261221_221602,"swipes 50/50 recognised (100 %), 0 missed, 0 wrong; holds 19/20 recognised (95 %), 1 missed, 0 wrong; 1 missed beacuse i thoght i have to hold my hand back and dont do anything"
