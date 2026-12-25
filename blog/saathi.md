@@ -68,6 +68,11 @@ Fire and rescue services, and anyone who has to work inside large buildings with
 </p>
 
 <p align="center">
+  <img src="saathi_test_setup.jpg" width="800"><br/>
+  <i>The wrist unit on the bench during the tests: MYOSA motherboard with the buzzer, the APDS9960 gesture board and the OLED, read by the laptop over USB</i>
+</p>
+
+<p align="center">
   <img src="saathi_oled_screens.png" width="800"><br/>
   <i>The wrist display, drawn on a laptop by the firmware's own drawing code: alignment, walking in, three return arrows, arrival at the entrance, pre-alarm and alarm</i>
 </p>
@@ -88,6 +93,20 @@ Fire and rescue services, and anyone who has to work inside large buildings with
 
 <!-- TODO: saathi_demo.mp4 in this folder (local file, not a YouTube link), under three minutes:
      walk and return on the dashboard, man-down pre-alarm and glove cancel, full alarm, Mayday, floor change. -->
+
+<p align="center">
+  <video width="400" controls>
+    <source src="saathi_glove_swipes.mp4" type="video/mp4">
+  </video><br/>
+  <i>Glove trial: swipes over the gesture sensor with a leather glove, each one counted on the laptop</i>
+</p>
+
+<p align="center">
+  <video width="400" controls>
+    <source src="saathi_glove_holds.mp4" type="video/mp4">
+  </video><br/>
+  <i>Glove trial: three-second holds with the same glove</i>
+</p>
 
 <p align="center">
   <video width="800" controls>
@@ -148,7 +167,7 @@ On our breakout prototype (an ESP32 dev board with the same processor) one filte
 
 **Live dashboard.** A gateway ESP32 forwards every packet to a Python dashboard that shows the track, floor, stair counts, barometer height, alarm state and the health of the radio link. The wearable's own position estimate arrives twice a second and is shown and logged next to the laptop's. Everything is recorded, and any recording can be replayed through the same software later.
 
-**Honest about gaps.** If more than 100 ms of data is missing, the dashboard stops the track and says so instead of drawing a path it cannot support.
+**Honest about gaps.** If more than 120 ms of data is missing (three radio packets in a row), the dashboard stops the track and says so instead of drawing a path it cannot support.
 
 ### 6. Results so far
 
