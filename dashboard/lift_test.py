@@ -64,7 +64,7 @@ def main():
                 combined.writerow(row)
                 k.update(row)
                 if k.gap:
-                    raise SystemExit("Gap over 100 ms. Repeat trial.")
+                    raise SystemExit("Gap over 120 ms. Repeat trial.")
                 if k.b.base is not None and origin is None:
                     origin = k.t
                 if origin is not None and row[8] is not None:

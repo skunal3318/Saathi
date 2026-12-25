@@ -67,7 +67,11 @@ class Tests(unittest.TestCase):
         self.assertEqual(k.recoveries,1)
         for i in range(121,1000):
             k.update(row(i))
-        k.update(row(1400))
+        k.update(row(1021))      # two packets lost in a row: bridged
+        self.assertFalse(k.gap)
+        for i in range(1022,1100):
+            k.update(row(i))
+        k.update(row(1131))      # three lost: the track stops
         self.assertTrue(k.gap)
 
     def test_corridor(self):

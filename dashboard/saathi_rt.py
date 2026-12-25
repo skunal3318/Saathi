@@ -16,6 +16,10 @@ from collections import deque
 import numpy as np
 
 G = 9.80665
+# A radio packet carries ten samples, 50 ms. Two packets lost in a row leave
+# a 105 ms hole, which is bridged in one step; three leave 155 ms, and the
+# track stops there instead of guessing.
+MAX_GAP_S = 0.12
 
 
 def skew(v):
@@ -173,7 +177,7 @@ class SaathiFilter:
 
         dt = t - self.t_prev
         self.t_prev = t
-        if dt <= 0 or dt > 0.1:
+        if dt <= 0 or dt > MAX_GAP_S:
             return
 
         self.win.append((f, w))

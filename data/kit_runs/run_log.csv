@@ -24,3 +24,42 @@ date,test,run,wearer,route,true_length_m,end_offset_m,floor_true,recording,notes
 2026-12-21,t4_mandown,13,KY,,,,,live_20261221_215315_478812,trials
 2026-12-21,t4_mandown,14,KY,,,,,live_20261221_220100_560875,all worked
 2026-12-21,t5_gestures,1,KY,bare,,,,gestures_bare_20261221_221602,"swipes 50/50 recognised (100 %), 0 missed, 0 wrong; holds 19/20 recognised (95 %), 1 missed, 0 wrong; 1 missed beacuse i thoght i have to hold my hand back and dont do anything"
+2026-12-25,t5_gestures,2,KY,leather_gloves,,,,gestures_leather_gloves_20261225_182033,not counted: abandoned after three swipes
+2026-12-25,t5_gestures,3,KY,leather_gloves,,,,gestures_leather_gloves_20261225_182552,"swipes 50/50 recognised (100 %), 0 missed, 0 wrong; holds 20/20 recognised (100 %), 0 missed, 0 wrong; all done with leather_gloves"
+2026-12-25,t3_stairs,11,KY,"home stairs, 7 risers, up and back",,,0,live_20261225_183709_934282,not counted: stopped by a sensor fault on the upper landing
+2026-12-25,t3_stairs,12,KY,"home stairs, 7 risers, up and back",,,0,live_20261225_183926_076559,not counted: stopped by a sensor fault on the way up
+2026-12-25,t3_stairs,13,KY,"home stairs, 7 risers, up and back",,,0,live_20261225_184131_515899,alternating; floor +1 then 0 on wearable and laptop
+2026-12-25,t3_stairs,14,KY,"home stairs, 7 risers, up and back",,,0,live_20261225_184324_212431,alternating; floor +1 then 0 on wearable and laptop
+2026-12-25,t3_stairs,15,KY,"home stairs, 7 risers, up and back",,,0,live_20261225_184511_929890,not counted: boot unit restarted at the start
+2026-12-25,t3_stairs,16,KY,"home stairs, 7 risers, up and back",,,0,live_20261225_184549_625181,alternating; floor +1 then 0 on wearable and laptop
+2026-12-25,t3_stairs,17,KY,"home stairs, 7 risers, up and back",,,0,live_20261225_184744_960009,alternating; floor +1 then 0 on wearable and laptop
+2026-12-25,t3_stairs,18,KY,"home stairs, 7 risers, up and back",,,0,live_20261225_184927_992631,not counted: stopped by a sensor fault on the upper landing
+2026-12-25,t3_stairs,19,KY,"home stairs, 7 risers, up and back",,,0,live_20261225_185102_129896,alternating; floor +1 then 0 on wearable and laptop
+2026-12-25,t3_stairs,20,KY,"home stairs, 7 risers, up and back",,,0,live_20261225_185243_359522,not counted: stopped by a sensor fault on the upper landing
+2026-12-25,t3_stairs,21,KY,"home stairs, 7 risers, up and back",,,0,live_20261225_185514_161148,not counted: stopped by a sensor fault on the way up
+2026-12-25,t2_line,1,KY,"straight line; lengths approximate, ends not marked on the floor, toe on each end",6.8,,,live_20261225_195228_226491,"at the end mark: wearable (-0.07, -6.39), 6.39 m from start; back at start 0.26 m"
+2026-12-25,t2_line,2,KY,straight line,6.8,,,live_20261225_195417_988214,not counted: stopped before walking
+2026-12-25,t2_line,3,KY,"straight line; lengths approximate, ends not marked on the floor, toe on each end",6.8,,,live_20261225_195512_668640,"at the end mark: wearable (-0.67, -6.42), 6.45 m from start; recording stopped there"
+2026-12-25,t2_line,4,KY,"straight line; lengths approximate, ends not marked on the floor, toe on each end",6.8,,,live_20261225_200618_475545,"at the end mark: wearable (-0.23, -6.43), 6.43 m from start; back at start 0.32 m"
+2026-12-25,t2_line,5,KY,"straight line; lengths approximate, ends not marked on the floor, toe on each end",6.8,,,live_20261225_200747_020822,"at the end mark: wearable (-0.07, -6.43), 6.43 m from start; back at start 0.25 m"
+2026-12-25,t2_line,6,KY,"straight line; lengths approximate, ends not marked on the floor, toe on each end",6.8,,,live_20261225_200917_031174,"at the end mark: wearable (-0.34, -6.43), 6.44 m from start; back at start 0.44 m"
+2026-12-25,t2_line,7,KY,"straight line; lengths approximate, ends not marked on the floor, toe on each end",6.8,,,live_20261225_201042_830863,"at the end mark: wearable (-0.84, -6.33), 6.39 m from start; back at start 0.22 m"
+2026-12-25,t2_L,1,KY,"L, 6.8 m then 1.7 m, right turn; lengths approximate, ends not marked on the floor, toe on each end",8.5,,,live_20261225_201307_198636,"at the end mark: wearable (-2.33, -6.15), 6.58 m from start; back at start 0.35 m; laptop lost the radio link on the way back"
+2026-12-25,t2_L,2,KY,"L, 6.8 m then 1.7 m, right turn; lengths approximate, ends not marked on the floor, toe on each end",8.5,,,live_20261225_201447_838581,"at the end mark: wearable (-2.23, -6.27), 6.65 m from start; back at start 0.21 m; laptop lost the radio link on the way back"
+2026-12-25,t2_L,3,KY,"L, 6.8 m then 1.7 m, right turn; lengths approximate, ends not marked on the floor, toe on each end",8.5,,,live_20261225_201627_803287,"at the end mark: wearable (-2.07, -6.45), 6.77 m from start; back at start 0.09 m; laptop lost the radio link on the way back"
+2026-12-25,t2_L,4,KY,"L, 6.8 m then 1.7 m, right turn",8.5,,,live_20261225_201751_543873,not counted: stopped before walking
+2026-12-25,t2_L,5,KY,"L, 6.8 m then 1.7 m, right turn; lengths approximate, ends not marked on the floor, toe on each end",8.5,,,live_20261225_201807_487435,"at the end mark: wearable (-2.72, -6.09), 6.67 m from start; back at start 0.15 m; laptop lost the radio link on the second leg"
+2026-12-25,t2_L,6,KY,"L, 6.8 m then 1.7 m, right turn; lengths approximate, ends not marked on the floor, toe on each end",8.5,,,live_20261225_201942_271147,"at the end mark: wearable (-2.75, -6.16), 6.75 m from start; back at start 0.44 m; laptop lost the radio link on the way back"
+2026-12-25,t1_loop,1,KY,"rectangle 2.4 x 1.04 m, 5 laps, clockwise",34.4,,,live_20261225_210306_588441,"not counted: no data, dashboard was on the wrist unit port"
+2026-12-25,t1_loop,2,KY,"rectangle 2.4 x 1.04 m, 5 laps, clockwise",34.4,,,live_20261225_210319_273447,"not counted: no data, dashboard was on the wrist unit port"
+2026-12-25,t1_loop,3,KY,"rectangle 2.4 x 1.04 m, 5 laps, clockwise",34.4,,,live_20261225_210400_147343,"not counted: no data, dashboard was on the wrist unit port"
+2026-12-25,t1_loop,4,KY,"rectangle 2.4 x 1.04 m, 5 laps, clockwise",34.4,,,live_20261225_210441_742112,"not counted: no data, dashboard was on the wrist unit port"
+2026-12-25,t1_loop,5,KY,"rectangle 2.4 x 1.04 m, 5 laps, clockwise",34.4,,,live_20261225_210745_174264,"one lap only (wearable path 6.48 m, 15 steps); wearable 0.09 m from start at the end"
+2026-12-25,t1_loop,6,KY,"rectangle 2.4 x 1.04 m, 5 laps, clockwise",34.4,,,live_20261225_210931_135654,"four laps (wearable path 27.53 m, 64 steps); wearable 0.49 m from start at the end; laptop track reset after lost radio packets, figures are from the wearable"
+2026-12-25,t1_loop,7,KY,"rectangle 2.4 x 1.04 m, 5 laps, anticlockwise",34.4,,,live_20261225_211338_630708,"not counted: no data, dashboard was on the wrist unit port"
+2026-12-25,t1_loop,8,KY,"rectangle 2.4 x 1.04 m, 5 laps, anticlockwise",34.4,,,live_20261225_211429_286103,not counted: stopped after one lap when the laptop track halted on lost radio packets
+2026-12-25,t1_loop,9,KY,"rectangle 2.4 x 1.04 m, 5 laps, clockwise",34.4,,,live_20261225_210523_908271,"not counted: no data, dashboard was on the wrist unit port; recorded between runs 4 and 5"
+2026-12-25,t1_loop,10,KY,"rectangle 2.4 x 1.04 m, 5 laps, clockwise",34.4,,,live_20261225_212752_394266,questions skipped
+2026-12-25,t5_gestures,4,KY,thick_dark,,,,gestures_thick_dark_20261225_213748,"swipes 50/50 recognised (100 %), 0 missed, 0 wrong; holds 20/20 recognised (100 %), 0 missed, 0 wrong; normal winter gloves"
+2026-12-25,t6_loudness,1,KY,"phone 3 m from the wrist unit, Decibel X on Android, dB(A), not calibrated",,,,loudness_20261225_215618,"three alarms, median 69.0, 69.7 and 68.7 dBA; background 44 dBA; phone log in the same folder"
+2026-12-25,t6_loudness,2,KY,"phone 3 m from the wrist unit, Decibel X on Android, dB(A), not calibrated",,,,loudness_20261225_220208,"three alarms, median 67.3, 66.6 and 66.3 dBA; background 44 dBA; phone log in the same folder"

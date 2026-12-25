@@ -1,0 +1,12 @@
+host_s,imu_rows,packets_missing,duplicates,invalid,tx_errors,gw_rx,gw_lost,overflow,bad,startup_invalid,status
+0.022,0,0,0,0,0,,,,,0,NO LIVE DATA
+1.089,220,0,0,0,0,43,0,0,0,0,ALIGN / hold still
+2.11,420,0,0,0,0,63,0,0,0,0,ALIGN / hold still
+3.147,630,0,0,0,0,83,0,0,0,0,HOLD STILL / 0 of 100
+4.154,830,0,0,0,0,103,0,0,0,0,HOLD STILL / 0 of 100
+5.189,1030,0,0,0,0,123,0,0,0,0,HOLD STILL / 1 of 100
+6.21,1240,0,0,0,0,143,0,0,0,0,HOLD STILL / 12 of 100
+7.238,1450,0,0,0,0,163,0,0,0,0,HOLD STILL / 22 of 100
+8.286,1660,0,0,0,0,183,0,0,0,0,HOLD STILL / 32 of 100
+9.305,1750,0,0,0,0,200,0,0,0,0,HOLD STILL / 36 of 100
+10.076,1750,0,0,0,0,200,0,0,0,0,Changed sender or reboot. Restart dashboard.

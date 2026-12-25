@@ -84,7 +84,7 @@ def main():
                 if not args.replay:
                     imu.writerow(row[:8]);both.writerow(row)
                 k.update(row)
-                if k.gap:raise SystemExit('Data gap over 100 ms. Repeat.')
+                if k.gap:raise SystemExit('Data gap over 120 ms. Repeat.')
                 if k.t>1 and k.t-k.b.last>.5:raise SystemExit('Pressure stale. Check sensors.')
                 if k.b.base is None:continue
                 if start is None:start=k.t

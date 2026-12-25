@@ -210,7 +210,9 @@ python3 firmware/test_host/compare_floors.py data/campaigns/*.zip
 - Heading is relative and drifts. There is no magnetometer in the kit and no
   heading correction yet.
 - The radio link has shown gaps and one failed start. The dashboard stops
-  tracking on any gap longer than 100 ms instead of guessing.
+  tracking on any gap longer than 120 ms (three packets lost in a row)
+  instead of guessing. The wearable's own navigation does not depend on the
+  radio and is not affected.
 - The stair logic has only been tried on one staircase.
 - A step much shorter than the others can be missed: a rise under 9 cm counts
   as level ground. The floor is still confirmed, because that needs the steps

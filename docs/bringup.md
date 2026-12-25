@@ -231,6 +231,6 @@ The measurements for the blog and the final demo are listed, run by run, in
 | Floor does not change after a staircase | pause four seconds on the landing; check `FLIGHT_RISE_M` matches the real flight height |
 | OLED shows "no return: new floor" | a floor change was counted; guidance only covers the entry floor |
 | Dashboard says "Changed sender or reboot" | the wearable restarted; restart the dashboard |
-| Dashboard stops at "GAP >100 ms" | a break in the data; press R to start a new track and check the link |
+| Dashboard stops at "GAP >120 ms" | a break in the data; press R to start a new track and check the link |
 | Permission denied on the port | `sudo usermod -aG dialout $USER`, then log out and in |
 | A press is registered when the monitor opens | some serial programs hold the BOOT line low; use `pio device monitor` |

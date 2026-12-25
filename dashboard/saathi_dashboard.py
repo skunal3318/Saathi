@@ -70,7 +70,7 @@ def state(k, d, age, replay):
     if d.fault:
         return d.fault
     if k.gap:
-        return "GAP >100 ms / reset track"
+        return "GAP >120 ms / reset track"
     if not replay and age > 1:
         return "NO LIVE DATA"
     if f.state == "ALIGN":

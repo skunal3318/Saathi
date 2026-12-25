@@ -1,0 +1,15 @@
+host_s,imu_rows,packets_missing,duplicates,invalid,tx_errors,gw_rx,gw_lost,overflow,bad,startup_invalid,status
+0.025,0,0,0,0,0,,,,,0,NO LIVE DATA
+1.118,0,0,0,0,0,,,,,0,NO LIVE DATA
+2.139,0,0,0,0,0,,,,,0,NO LIVE DATA
+3.157,0,0,0,0,0,,,,,0,NO LIVE DATA
+4.185,0,0,0,0,0,,,,,0,NO LIVE DATA
+5.224,0,0,0,0,0,,,,,0,NO LIVE DATA
+6.267,0,0,0,0,0,,,,,0,NO LIVE DATA
+7.291,0,0,0,0,0,,,,,0,NO LIVE DATA
+8.299,0,0,0,0,0,,,,,0,NO LIVE DATA
+9.344,0,0,0,0,0,,,,,0,NO LIVE DATA
+10.367,0,0,0,0,0,,,,,0,NO LIVE DATA
+11.369,0,0,0,0,0,,,,,0,NO LIVE DATA
+12.394,0,0,0,0,0,,,,,0,NO LIVE DATA
+13.419,0,0,0,0,0,,,,,0,NO LIVE DATA

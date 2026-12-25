@@ -3,7 +3,7 @@ from guidance import Guide, Alarm
 from collections import deque
 from statistics import median
 import numpy as np
-from saathi_rt import SaathiFilter
+from saathi_rt import SaathiFilter, MAX_GAP_S
 from landings import Landings
 from route import ReturnTrack
 from drivers import GatewayDecoder as Decoder, LEGACY, FULL
@@ -76,7 +76,7 @@ class Track:
 
     def update(self, row):
         seq, t, *v = row
-        if self.t is not None and (t <= self.t or t - self.t > 0.1):
+        if self.t is not None and (t <= self.t or t - self.t > MAX_GAP_S):
             if self.f.state == "ALIGN" and self.ready_at is None and t > self.t and not self.gap:
                 tries = self.recoveries
                 alert = self.alert

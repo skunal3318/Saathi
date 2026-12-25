@@ -1,0 +1,18 @@
+host_s,imu_rows,packets_missing,duplicates,invalid,tx_errors,gw_rx,gw_lost,overflow,bad,startup_invalid,status
+0.025,0,0,0,0,0,,,,,0,NO LIVE DATA
+1.139,0,0,0,0,0,,,,,0,NO LIVE DATA
+2.155,0,0,0,0,0,,,,,0,NO LIVE DATA
+3.182,0,0,0,0,0,,,,,0,NO LIVE DATA
+4.214,0,0,0,0,0,,,,,0,NO LIVE DATA
+4.723,0,0,0,0,0,,,,,0,DEVICE PRE-ALARM
+5.264,0,0,0,0,0,,,,,0,NO LIVE DATA
+6.294,0,0,0,0,0,,,,,0,NO LIVE DATA
+7.334,0,0,0,0,0,,,,,0,NO LIVE DATA
+8.37,0,0,0,0,0,,,,,0,NO LIVE DATA
+9.438,0,0,0,0,0,,,,,0,NO LIVE DATA
+10.449,0,0,0,0,0,,,,,0,NO LIVE DATA
+11.501,0,0,0,0,0,,,,,0,NO LIVE DATA
+12.549,0,0,0,0,0,,,,,0,NO LIVE DATA
+13.58,0,0,0,0,0,,,,,0,NO LIVE DATA
+14.608,0,0,0,0,0,,,,,0,NO LIVE DATA
+15.635,0,0,0,0,0,,,,,0,NO LIVE DATA
