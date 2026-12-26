@@ -119,6 +119,23 @@ infill, no supports, about 20 g.
 The board may sit at a tilt; the filter measures the tilt at every start. The
 direction the board faces is set once (`FORWARD_DEG`, see `bringup.md`).
 
+## Wrist mount
+
+`hardware/wrist_mount/wrist_mount.scad` is a printed plate for the forearm
+with the motherboard, the OLED board and the APDS9960 board in a row, each on
+four posts. The motherboard's USB-C end points to the elbow and the APDS9960
+is nearest the hand. The plate is 182 mm by 58 mm, with two pairs of strap
+slots and two tie holes at each end.
+
+The screw holes are slots. The motherboard's hole spacing was taken with a
+ruler (40 mm across, about 70 mm along), so its slots allow 2 mm either way
+along the board. `fit_test.stl` is the four motherboard posts on a thin
+frame, to be printed and tried before the full plate.
+
+Designed on 26 December 2026; not printed yet.
+
+![Wrist mount](../hardware/wrist_mount/preview.png)
+
 ## Notes on the kit as received
 
 - The MPU6050 board answers at 0x69 with identity 0x70 (an MPU6500-family
