@@ -4,13 +4,14 @@ Search `saathi.md` for `TODO`. Each one has to be done and its comment deleted.
 Delete this file before submitting.
 
 - [ ] `saathi_cover.jpg`: photo of the worn system. Required; a missing cover is a listed reason for rejection.
-- [ ] `saathi_boot_pod.jpg`, `saathi_wrist_unit.jpg`, `saathi_oled_alarm.jpg`. Lowercase names, no spaces, JPG or PNG, in this folder.
+- [ ] `saathi_boot_unit.jpg`, `saathi_wrist_unit.jpg`, `saathi_oled_alarm.jpg`. Lowercase names, no spaces, JPG or PNG, in this folder.
 - [ ] `saathi_demo.mp4` in this folder. A local file; YouTube links are rejected. Shot list in `docs/demo_video_plan.md`.
-- [ ] Results from the MYOSA kit, following `docs/validation_plan.md`: flat walks, stairs, return guidance, man-down timing, glove trials, buzzer level, filter timing on the ESP32.
-- [ ] Photo of the real OLED next to (or in place of) `saathi_oled_screens.png`.
+- [x] Results from the MYOSA kit: stairs, man-down timing, glove trials, buzzer level, open-path walks, filter timing.
+- [ ] Still to add: five return-guidance runs, the remaining closed-loop runs, and the 30-minute false-trigger check once the wrist unit can be worn.
+- [x] The boot link actually used (radio) stated in Overview and Usage; architecture figure redrawn.
+- [ ] Photo of the real OLED next to `saathi_oled_screens.png`.
 - [ ] Usage steps checked against the firmware on the kit.
 - [ ] Every command in Installation run on a fresh clone.
-- [ ] The boot link actually used (cable or radio) stated in Overview and Usage.
 - [ ] `publishDate` set to the day of submission.
 - [ ] Repository public, with all blog images committed.
 - [ ] Form submitted with the link from the selection email (same thread).

@@ -45,7 +45,8 @@ class Events(unittest.TestCase):
         a = Alarm()
         self.assertEqual(a.command("a", 10.0), "DEVICE ALARM")
         self.assertEqual(a.latched, "ALARM")
-        self.assertEqual(a.command("a", 11.0), "IGNORED")
+        self.assertEqual(a.command("a", 11.0), "DEVICE ALARM")
+        self.assertEqual(a.latched, "ALARM")
         self.assertEqual(a.command("x", 12.0), "CLEAR ALERT")
 
 

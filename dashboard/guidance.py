@@ -104,7 +104,9 @@ class Alarm:
             self.latched = 'MAYDAY'
             self.pending = None
             return 'MAYDAY CONFIRM'
-        if key=='a' and not self.latched:
+        if key=='a' and self.latched in ('', 'ALARM'):
+            # The laptop often reaches its own alarm a moment before the
+            # wearable's notice arrives; the notice is still the wearable's.
             self.latched = 'ALARM'
             self.pending = None
             return 'DEVICE ALARM'

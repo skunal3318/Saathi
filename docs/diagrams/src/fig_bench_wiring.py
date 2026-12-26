@@ -24,7 +24,7 @@ def main():
     laptop = s.box(ax, 0.8, top_y, 5.0, top_h, "Laptop",
                    ["Powers the kit over USB-C", "Uploads the I2C scanner", "Shows the scan result"])
     mb = s.box(ax, 9.0, top_y, 7.4, top_h, "MYOSA motherboard",
-               ["ESP32-WROOM-32E", "I2C port: SDA GPIO21, SCL GPIO22", "Bus speed 100 kHz",
+               ["ESP32-WROOM-32E", "I2C port: SDA GPIO21, SCL GPIO22", "Bus speed 400 kHz",
                 "On board: buzzer GPIO12, LED GPIO2"],
                fill=s.BLUE_FILL, edge=s.BLUE, lw=1.8)
     s.box(ax, 18.6, top_y, 4.6, top_h, "Expected I2C scan",

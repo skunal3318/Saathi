@@ -19,7 +19,7 @@ tags:
 
 ## Acknowledgements
 
-We thank the IEEE Sensors Council and the MYOSA team for the MYOSA platform and for selecting SAATHI for MYOSA 7.0. We are grateful to our faculty mentor, Dr. M. Vinoth Kumar (Department of ECE, SRM Institute of Science and Technology, Delhi-NCR Campus), whose two rounds of review changed the design in several places: the gateway at the command station, the way the barometer is used, and the fault handling. We also thank SRMIST Delhi-NCR Campus for the use of its buildings for testing.
+We thank the IEEE Sensors Council and the MYOSA team for the MYOSA platform and for selecting SAATHI for MYOSA 7.0. We are grateful to our faculty mentor, Dr. M. Vinoth Kumar (Department of ECE, SRM Institute of Science and Technology, Delhi-NCR Campus), whose two rounds of review changed the design in several places: the gateway at the command station, the way the barometer is used, and the fault handling.
 
 **Team:** Kunal Yadav (navigation filter, firmware) and Janhavi Sharma (dashboard, data collection, validation), B.Tech CSE, SRMIST Delhi-NCR Campus.
 
@@ -37,9 +37,11 @@ A fire commander outside the building usually has only radio check-ins to know w
 
 SAATHI (Self-contained Alert And Tracking for Hazardous Interiors) is a wearable built on the MYOSA Mini kit, in three parts:
 
-- A **boot pod** on the instep carries the MPU6050. At every step the foot is still on the ground for a moment. SAATHI uses that moment to cancel the velocity error of its inertial navigation, so it can follow the wearer's path with no external reference.
-- A **wrist unit** carries the MYOSA motherboard, the BMP180 barometer (to confirm floor changes), the APDS9960 (glove-operated controls) and the OLED display. It works out the wearer's position on its own ESP32, shows the distance to the exit and the floor on the OLED, runs the man-down alarm and sounds the motherboard's buzzer.
-- A **command station**, a second ESP32 on a laptop's USB port, receives the wearable's data over ESP-NOW and draws the path, floor and alarm state on a live dashboard.
+- A **boot unit** on the shoe carries the kit's MPU6050 and BMP180 on a printed mount, wired to a small ESP32 board. At every step the foot is still on the ground for a moment. SAATHI uses that moment to cancel the velocity error of its inertial navigation, so it can follow the wearer's path with no external reference. The barometer confirms floor changes. Position, floor and the way back are all worked out on the shoe.
+- A **wrist unit** carries the MYOSA motherboard, the APDS9960 (glove-operated controls) and the OLED display. It receives the boot unit's status by radio ten times a second, shows the distance to the entry, the floor and the return arrow, runs the man-down alarm and sounds the motherboard's buzzer.
+- A **command station**, another ESP32 on a laptop's USB port, hears both units over ESP-NOW and draws the path, floor and alarm state on a live dashboard.
+
+The proposal had the boot sensor on a cable to the wrist. The MYOSA organisers allowed an additional ESP32 as long as the MYOSA boards stay at the centre of the system, so the boot and the wrist are now joined by radio and nothing runs along the leg.
 
 It needs no Wi-Fi network, no router and no power in the building, which is the normal state of a building on fire.
 
@@ -49,7 +51,7 @@ Fire and rescue services, and anyone who has to work inside large buildings with
 
 <p align="center">
   <img src="saathi_architecture.png" width="800"><br/>
-  <i>SAATHI architecture: boot pod, wrist unit and command station</i>
+  <i>SAATHI architecture: wrist unit, boot unit and command station</i>
 </p>
 
 ---
@@ -60,12 +62,7 @@ Fire and rescue services, and anyone who has to work inside large buildings with
 
 <!-- TODO: real photos, each in a block like the ones below. File names lowercase, no spaces, in this folder:
      saathi_cover.jpg (the worn system; also the cover image, REQUIRED),
-     saathi_boot_pod.jpg, saathi_wrist_unit.jpg, saathi_oled_alarm.jpg -->
-
-<p align="center">
-  <img src="saathi_bench_wiring.png" width="800"><br/>
-  <i>The MYOSA Mini kit as SAATHI uses it: four boards on the JST chain</i>
-</p>
+     saathi_boot_unit.jpg, saathi_wrist_unit.jpg, saathi_oled_alarm.jpg -->
 
 <p align="center">
   <img src="saathi_test_setup.jpg" width="800"><br/>
@@ -77,7 +74,7 @@ Fire and rescue services, and anyone who has to work inside large buildings with
   <i>The wrist display, drawn on a laptop by the firmware's own drawing code: alignment, walking in, three return arrows, arrival at the entrance, pre-alarm and alarm</i>
 </p>
 
-<!-- TODO: replace or follow this with a photo of the real OLED once the kit is running. -->
+<!-- TODO: follow this with a photo of the real OLED on the wrist unit. -->
 
 <p align="center">
   <img src="saathi_dashboard.png" width="800"><br/>
@@ -121,15 +118,15 @@ Fire and rescue services, and anyone who has to work inside large buildings with
 
 ### 1. Foot-mounted inertial navigation
 
-**Zero-velocity updates.** The MPU6050 is sampled at 200 Hz with its widest ranges (±16 g, ±2000 °/s), because a foot strike saturates the default settings. A stance detector (a generalised likelihood ratio test over a ten-sample window of acceleration and angular rate) marks the instants when the foot is flat on the ground. At each one an error-state extended Kalman filter is told that the velocity is zero. This is what keeps a low-cost IMU usable: position error grows with distance walked instead of with the cube of time.
+**Zero-velocity updates.** The MPU6050 is sampled at 200 Hz with its widest ranges (±16 g, ±2000 °/s), because a foot strike saturates the default settings. A stance detector (a generalised likelihood ratio test over a ten-sample window of acceleration and angular rate) marks the instants when the foot is flat on the ground. The accelerometer was calibrated once from twelve resting poses, which brought the error in measured gravity down from 0.24 to 0.02 m/s². At each one an error-state extended Kalman filter is told that the velocity is zero. This is what keeps a low-cost IMU usable: position error grows with distance walked instead of with the cube of time.
 
 **Heading without a magnetometer.** The kit has no magnetometer, and magnetometers are unreliable near building steel anyway. Heading is relative to the direction the wearer faces during the three-second alignment at the entry. Gyro bias is re-estimated whenever the foot rests for more than a second.
 
-**The same filter on the wearable.** The filter was developed in Python on the laptop and then ported to C++ for the ESP32. Both versions were run over all our recordings: step, stair and floor counts are identical, and positions agree to within 0.02 mm in single precision. On the wearable the sampling loop never waits for the filter: each IMU sample goes into a queue, and a separate task on the ESP32's second core runs the filter and hands the result to the display. The wearable therefore knows its own position even when the radio link to the command station is lost.
+**A clean gyro from the kit.** On the first day the kit's MPU6050 showed gyro noise of up to 12.8 °/s at rest, with spikes of 71 °/s, far too much for a stance detector. We traced it to the I2C traffic itself: every transaction with the chip disturbed its gyro, and asking it for a data-ready flag between samples made it worse. The firmware now reads the chip exactly once every 5 ms on the ESP32's own clock, at 400 kHz, and the noise at rest is 0.2 to 0.4 °/s.
 
-On our breakout prototype (an ESP32 dev board with the same processor) one filter update takes about 0.14 ms inside the full firmware with the radio running, against the 5 ms available between samples. On a recorded 4 m out-and-back walk the position computed on the shoe and the position computed on the laptop from the same samples agreed to about 2 cm, with no samples dropped.
+**The same filter on the wearable.** The filter was developed in Python on the laptop and then ported to C++ for the ESP32. Both versions were run over all our recordings: step, stair and floor counts are identical, and positions agree to within 0.02 mm in single precision. On the boot unit the sampling loop never waits for the filter: each IMU sample goes into a queue, and a separate task on the ESP32's second core runs the filter. The wearable therefore knows its own position even when the radio link to the command station is lost, which happened in several of our walks.
 
-<!-- TODO: repeat both measurements on the MYOSA motherboard and replace these numbers. -->
+On the kit one filter update takes 0.23 ms (0.25 ms at worst) inside the full firmware with the radio running, against the 5 ms available between samples, and no sample was dropped in any recorded run. In the 20 runs where the laptop received the whole walk, the position computed on the shoe and the position computed on the laptop ended within 4 cm of each other.
 
 ### 2. Floor detection
 
@@ -137,23 +134,27 @@ On our breakout prototype (an ESP32 dev board with the same processor) one filte
 
 **Barometer confirmation.** The BMP180 is not fused into the position. After the wearer pauses on a landing, the pressure change has to agree with the counted stairs in direction and size before the floor number changes. A pressure change with no stairs does not count, so a door slam or a gust cannot move the wearer to another floor.
 
-**Decided on the wearable.** This check runs on the wrist unit itself, so the floor on the OLED is the confirmed one, with or without the radio. We ran the wearable's code and the command-station code over all 29 of our recordings: both confirmed the same 22 floor changes with the same stair counts.
+**Decided on the wearable.** This check runs on the boot unit itself, so the floor on the OLED is the confirmed one, with or without the command station. We ran the wearable's code and the command-station code over all 29 recordings from our earlier prototype: both confirmed the same 22 floor changes with the same stair counts.
 
-<!-- TODO: floor results on the kit, with the barometer on the wrist (docs/validation_plan.md, T3). -->
+**On the kit.** Thirteen runs up one flight of seven risers and back down, some placing the instrumented foot on every step and some climbing normally with alternating feet. The command station ended on the right floor in all 13. The wearable was right in 12: in one alternating-feet descent the pressure change fell just outside its acceptance window, and it stayed on the upper floor. Going up, both were right every time.
 
 ### 3. Man-down alarm
 
-**PASS timing, on the wearable.** If the IMU sees no motion for 20 s the wrist unit pre-alarms with one beep a second. At 30 s the full alarm sounds and is reported to the command station. The timing follows the PASS convention in NFPA 1970 (2024 edition). The full alarm is latched: movement does not silence it, only a deliberate reset does.
+**PASS timing, on the wearable.** If the boot unit reports no motion for 20 s the wrist unit pre-alarms with one beep a second. At 30 s the full alarm sounds and is reported to the command station. The timing follows the PASS convention in NFPA 1970 (2024 edition). The full alarm is latched: movement does not silence it, only a deliberate reset does.
 
-**Glove controls.** We use the proximity channel of the APDS9960, not its direction-sensing gestures. A gloved hand passing over the sensor produces one short reflection pulse whichever way it moves, which is all a cancel needs, and reading one register every 20 ms leaves the shared I2C bus free for the IMU. A swipe cancels a pre-alarm. Holding a hand over the sensor for three seconds asks for a Mayday, which must then be confirmed with a swipe or the button within five seconds, so a glove resting on the sensor cannot send one. The button is a backup for gloves that reflect infrared poorly.
+**Glove controls.** We use the proximity channel of the APDS9960, not its direction-sensing gestures. A gloved hand passing over the sensor produces one short reflection pulse whichever way it moves, which is all a cancel needs, and it takes only one register read every 20 ms. A swipe cancels a pre-alarm. Holding a hand over the sensor for three seconds asks for a Mayday, which must then be confirmed with a swipe or the button within five seconds, so a glove resting on the sensor cannot send one. The button is a backup for gloves that reflect infrared poorly.
 
-**A fault is not a man-down.** If the IMU stops answering (a pulled cable, a power glitch), the display shows FAULT and the reason, the alarm timer is frozen, and the firmware keeps trying to bring the sensor back. A disconnected sensor is never read as a motionless firefighter.
+**A fault is not a man-down.** If the IMU stops answering (a pulled cable, a power glitch) or the wrist unit stops hearing the boot unit, the display shows FAULT and the reason, the alarm timer is frozen, and the firmware keeps trying to bring the sensor back. A disconnected sensor is never read as a motionless firefighter.
 
-<!-- TODO: glove trial counts (leather, Nomex), and the measured buzzer level at 3 m. -->
+**On the kit.** Over ten trials the pre-alarm came 20.3 to 20.6 s after the last movement of the shoe and the full alarm 30.3 to 30.6 s after it. Moving the shoe or swiping during the pre-alarm cancelled it, shaking the shoe during the full alarm did not silence it, a three-second hold cleared it, and pulling the IMU cable gave FAULT instead of an alarm.
+
+The glove controls were tried with a bare hand, leather gloves and thick dark winter gloves, 50 swipes and 20 holds each. Every swipe was recognised in all three. The holds were 20 of 20 with both gloves and 19 of 20 with the bare hand, where the one miss was the tester not making the gesture. We did not have a structural firefighting glove to try.
+
+**The buzzer is too quiet.** A phone sound meter 3 m from the wrist unit read 66 to 70 dB(A) during the alarm, over a background of 44 dB(A). A phone is not a calibrated meter, but the gap to the 95 dB(A) we set ourselves is far larger than any calibration error. The on-board buzzer is fine for a bench; a real unit needs a separate sounder.
 
 ### 4. Back-to-exit guidance
 
-**Breadcrumbs.** On the way in, the wearable drops a breadcrumb every metre and at every bend of more than about 35 degrees. When the wearer asks for it (button held for two seconds), the breadcrumbs are followed in reverse.
+**Breadcrumbs.** On the way in, the wearable drops a breadcrumb every metre and at every bend of more than about 35 degrees. When the wearer asks for it (the button on the motherboard held for two seconds), the wrist unit sends the request to the boot unit and the breadcrumbs are followed in reverse.
 
 **An arrow on the wrist.** The OLED shows an arrow to the next breadcrumb, the turn in degrees, the distance to that breadcrumb and the straight-line distance to the exit. The arrow is relative to the instrumented foot and is refreshed each time that foot is flat on the ground, because that is the only moment the heading can be trusted; between steps the last arrow stays on screen. More than 2 m from the route the display says OFF ROUTE instead of pointing somewhere it cannot justify.
 
@@ -161,19 +162,43 @@ On our breakout prototype (an ESP32 dev board with the same processor) one filte
 
 **Limits.** Guidance covers the entry floor. Once a floor change is counted it stops and says so, since a breadcrumb trail drawn in two dimensions cannot lead someone down a staircase safely.
 
-<!-- TODO: add the result of the return trials on the kit (distance from the start mark at NEAR START, over the runs in docs/validation_plan.md). -->
+**On the kit.** In the first walk with the request sent from the wrist, the arrow stayed within 3 to 17 degrees of straight ahead on the way back, apart from one cue of 21 degrees, and the display reached NEAR START with the foot 0.3 m from where it began.
+
+<!-- TODO: add the return trials on the kit (distance from the start mark at NEAR START, five runs on the L route). -->
 
 ### 5. Command station
 
-**Live dashboard.** A gateway ESP32 forwards every packet to a Python dashboard that shows the track, floor, stair counts, barometer height, alarm state and the health of the radio link. The wearable's own position estimate arrives twice a second and is shown and logged next to the laptop's. Everything is recorded, and any recording can be replayed through the same software later.
+**Live dashboard.** A gateway ESP32 hears both the boot unit and the wrist unit and forwards every packet to a Python dashboard that shows the track, floor, stair counts, barometer height, alarm state and the health of the radio link. The wearable's own position estimate arrives twice a second and is shown and logged next to the laptop's. Everything is recorded, and any recording can be replayed through the same software later.
 
 **Honest about gaps.** If more than 120 ms of data is missing (three radio packets in a row), the dashboard stops the track and says so instead of drawing a path it cannot support.
 
 ### 6. Results so far
 
-These results are from the prototype we built on breakout modules of the same chips while waiting for the kit: an ESP32 dev board with an MPU6050 and a BMP180 on the left shoe. They are development results on routes we know, not a validation.
+**On the MYOSA kit.** All runs below were made in December 2026 with the kit's own MPU6050 and BMP180 on the shoe and the kit's motherboard, APDS9960 and OLED as the wrist unit. Every recording, including the ones that went wrong, is in `data/kit_runs/` with a line in `run_log.csv`.
 
-<!-- TODO: add the same tables from the MYOSA kit once the runs are recorded, and keep these labelled as breakout-module results. -->
+| Test | Runs | Result |
+|---|---|---|
+| One flight of 7 risers, up and back | 13 | right floor at the end: command station 13 of 13, wearable 12 of 13 |
+| Man-down timing | 10 | pre-alarm 20.3 to 20.6 s, alarm 30.3 to 30.6 s after the last movement |
+| Glove swipes: bare hand, leather, winter glove | 50 each | 50 of 50 recognised in each |
+| Glove holds: bare hand, leather, winter glove | 20 each | 19, 20 and 20 recognised |
+| Alarm level at 3 m, phone sound meter | 6 | 66 to 70 dB(A); our target was 95 |
+| Straight walk, about 6.8 m out and back | 5 | back within 0.22 to 0.44 m of the start after about 13.6 m |
+| L-shaped walk, about 8.5 m out and back | 5 | back within 0.09 to 0.44 m of the start after about 17 m |
+| Rectangle 2.4 m by 1.04 m, four laps | 1 | 0.49 m from the start after 27.5 m and 16 corners |
+| Wearable against command station | 20 | final positions within 0.04 m; no samples dropped |
+
+The walking routes were laid out by eye, not with tape on the floor, so the route lengths are approximate and the return-to-start figures assume the wearer stopped where they began. What does not depend on that: six straight walks ended within 6 cm of each other at the far end, and the right-angle corner of the L came out at 89 to 90 degrees.
+
+What does not work well yet:
+
+- Everything was done by one wearer, on one staircase and in one home. Heading drifts with no correction.
+- Eleven recordings were cut short by a sensor fault. The boot unit's ESP32 is still held by the laces with jumper wires to the sensor boards, and a wire that moves is the likely cause. The firmware reports the fault instead of guessing, but a wearable has to be wired better than this.
+- The radio lost between 0.1 % and 1 % of packets. On the L route the laptop lost three packets in a row near the far end in every run and stopped its track; the wearable's own navigation carried on.
+- The buzzer is about 25 dB short of the level we wanted.
+- Return guidance has had one walk on the kit so far, and the glove controls have not been worn for a long period to count false triggers.
+
+**Earlier results.** Before the kit arrived we built a prototype on breakout modules of the same chips (an ESP32 dev board with an MPU6050 and a BMP180 on the left shoe). These are development results on routes we know:
 
 | Test | Runs | Result |
 |---|---|---|
@@ -191,23 +216,22 @@ Before any hardware arrived we tested the method with an iPhone 14 strapped to t
 
 The nominal floor height is 2.64 m. The inertial height depends strongly on the stance-detector threshold, which is the reason SAATHI confirms floors with the barometer.
 
-What does not work well yet: heading drifts with no correction, the radio link has shown gaps, the stair logic has only seen one staircase, and the floor check has only been tried with the barometer on the shoe, not on a moving wrist.
-
 ---
 
 ## Usage Instructions
 
-1. **Connect** the MPU6050, BMP180, APDS9960 and OLED boards to the MYOSA motherboard with the JST cables.
-2. **Flash** the wearable firmware to the motherboard and the gateway firmware to the second ESP32 (see Installation).
-3. **Wear** the boot pod flat on the instep, strapped so it cannot move, and the wrist unit on the forearm.
-4. **Plug in** the gateway to the laptop and start the dashboard.
-5. **Power on** the wrist unit and stand still at the entry, facing into the building. The OLED shows HOLD STILL for about three seconds, then 0.0m and F+0. The dashboard shows ALIGN, then counts barometer readings, then READY.
-6. **Walk.** The OLED shows the distance to the entry point and the floor. The dashboard draws the track.
-7. **Man-down:** stop moving and the unit pre-alarms at 20 s. Swipe a hand over the wrist sensor to cancel. At 30 s the full alarm sounds and the command station is told. Hold a hand over the sensor for 3 s to reset it.
-8. **Manual Mayday:** hold a hand over the wrist sensor for 3 s, then swipe or press the button to confirm.
-9. **Return to exit:** stand still, hold the button for 2 s and follow the arrow on the OLED. It ends with NEAR START at the entry point.
+1. **Build the boot unit:** screw the MPU6050 and BMP180 boards to the printed mount (`hardware/boot_mount/`), join them with a JST cable, and wire the MPU6050 board to an ESP32 dev board: VCC to 3V3, GND to GND, SDA to GPIO21, SCL to GPIO22.
+2. **Build the wrist unit:** connect the APDS9960 and OLED boards to the MYOSA motherboard with the JST cables.
+3. **Flash** the boot firmware to the ESP32 dev board, the wrist firmware to the motherboard and the gateway firmware to the third ESP32 (see Installation).
+4. **Wear** the boot unit with the mount tied flat over the laces so it cannot move, and the wrist unit on the forearm. Each runs from a USB power bank.
+5. **Plug in** the gateway to the laptop and start the dashboard.
+6. **Power on** both units and stand still at the entry, facing into the building. The OLED shows HOLD STILL for about three seconds, then 0.0m and F+0. The dashboard shows ALIGN, then counts barometer readings, then READY.
+7. **Walk.** The OLED shows the distance to the entry point and the floor. The dashboard draws the track.
+8. **Man-down:** stop moving and the unit pre-alarms at 20 s. Swipe a hand over the wrist sensor to cancel. At 30 s the full alarm sounds and the command station is told. Hold a hand over the sensor for 3 s to reset it.
+9. **Manual Mayday:** hold a hand over the wrist sensor for 3 s, then swipe or press the button to confirm.
+10. **Return to exit:** stand still, hold the button on the motherboard for 2 s and follow the arrow on the OLED. It ends with NEAR START at the entry point.
 
-<!-- TODO: check steps 5 to 9 against the final firmware on the kit (screen texts, timings). -->
+<!-- TODO: check steps 6 to 10 against the final firmware on the kit (screen texts, timings). -->
 
 ---
 
@@ -216,10 +240,10 @@ What does not work well yet: heading drifts with no correction, the radio link h
 | Layer | Technology |
 |---|---|
 | Hardware | MYOSA Mini kit: motherboard (ESP32-WROOM-32E), MPU6050, BMP180, APDS9960, SSD1306 OLED |
-| Add-on hardware | ESP32 dev board as USB gateway; vibration motor with 2N2222 driver; Li-ion cell with TP4056 charger and MT3608 boost converter |
+| Add-on hardware | Two ESP32 dev boards (boot unit, USB gateway); 3D-printed PLA sensor mount for the shoe; USB power banks |
 | Firmware | C++ (Arduino framework) on PlatformIO; register-level sensor drivers; Adafruit SSD1306 and GFX for drawing |
 | Navigation | Error-state EKF with zero-velocity updates, GLRT stance detector, stair and floor logic |
-| Radio | ESP-NOW broadcast with CRC-32, no router |
+| Radio | ESP-NOW broadcast with CRC-32 between boot unit, wrist unit and gateway, no router |
 | Dashboard | Python, NumPy, Matplotlib, pyserial |
 | Offline analysis | Python, NumPy, pandas, Matplotlib |
 
@@ -230,8 +254,9 @@ What does not work well yet: heading drifts with no correction, the radio link h
 ### Hardware
 
 - MYOSA Mini kit (motherboard, MPU6050, BMP180, APDS9960, SSD1306)
-- A second ESP32 board for the command-station gateway
-- USB-C data cable, and a USB power bank for the wearable
+- Two more ESP32 boards: one for the boot unit, one for the command-station gateway
+- Four jumper wires for the boot unit, and the printed mount in `hardware/boot_mount/`
+- USB cables, and a USB power bank for each of the two worn units
 - Laptop with a USB port
 
 ### Software
@@ -266,9 +291,10 @@ make -C firmware/test_host test
 
 ```bash
 cd firmware
-pio run -e scan -t upload        # optional: check that all four boards answer
-pio run -e wearable -t upload    # MYOSA motherboard
-pio run -e gateway -t upload     # second ESP32
+pio run -e boardtest -t upload   # optional, on the motherboard: checks every board in the kit
+pio run -e boot -t upload        # ESP32 dev board on the shoe
+pio run -e wrist -t upload       # MYOSA motherboard
+pio run -e gateway -t upload     # ESP32 on the laptop
 cd ..
 ```
 
@@ -276,10 +302,10 @@ cd ..
 
 ```bash
 python3 tools/check_link.py --port /dev/ttyUSB0
-python3 -u dashboard/saathi_dashboard.py --port /dev/ttyUSB0 --rise 1.32
+python3 -u dashboard/saathi_dashboard.py --port /dev/ttyUSB0 --rise 1.32 --forward-deg -115
 ```
 
-`--rise` is the height of one flight of stairs in metres in the building being used.
+`--rise` is the height of one flight of stairs in metres in the building being used. `--forward-deg` is the angle between the sensor board and the toe of the shoe on our mount. With several boards plugged in, add `--upload-port` to each upload command and check which port the gateway is on.
 
 ### Reproduce the results
 
@@ -296,16 +322,17 @@ python3 dashboard/validate.py data/campaigns/*.zip
 Saathi/
 ├── blog/                 this blog and its images
 ├── firmware/
-│   ├── platformio.ini    environments: scan, boardtest, wearable, gateway, navbench
+│   ├── platformio.ini    environments: boardtest, boot, wrist, gateway and bench tools
 │   ├── src/              firmware sources
 │   ├── lib/              navigation filter, return guidance and alarm logic
 │   ├── host_tests/       laptop tests of the alarm logic, OLED screens drawn on a laptop
 │   └── test_host/        C++ navigation replay, compared with Python
 ├── dashboard/            live dashboard, replay, Python filter, tests
-├── tools/                accelerometer calibration, link check, recording player
+├── tools/                accelerometer calibration, link check, test runners
 ├── analysis/             offline analysis of the pilot recordings
 ├── calib/                accelerometer calibration
-├── data/                 recorded runs
+├── hardware/             printed shoe mount (OpenSCAD and STL)
+├── data/                 recorded runs; kit_runs/ holds the validation on the kit
 ├── results/              metrics and figures
 ├── docs/                 bring-up guide, validation plan, hardware notes, data format, diagrams
 ├── requirements.txt

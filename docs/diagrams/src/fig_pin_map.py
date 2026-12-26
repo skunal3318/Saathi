@@ -10,7 +10,7 @@ PROV = "Provisional"
 # (pin, function, where, status)
 ROWS = [
     ("GPIO21", "I2C0 SDA: JST chain to BMP180, APDS9960 and OLED", "On-board", DOC),
-    ("GPIO22", "I2C0 SCL: JST chain, 100 kHz", "On-board", DOC),
+    ("GPIO22", "I2C0 SCL: JST chain, 400 kHz", "On-board", DOC),
     ("GPIO2", "Blue LED: alarm indicator", "On-board", DOC),
     ("GPIO12", "Buzzer, active high: alarm sound", "On-board", DOC),
     ("GPIO0", "BOOT button: control button until a glove button is fitted", "On-board", DOC),

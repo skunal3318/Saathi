@@ -1,4 +1,4 @@
-"""System block diagram: boot pod, wrist unit, command station.
+"""System block diagram: wrist unit, boot unit, command station.
 
 Output: docs/diagrams/saathi_architecture.png
 """
@@ -12,76 +12,72 @@ MID = (5.4, 2.1)
 BOT = (1.9, 2.25)
 
 
+def unit(ax, x, label, boards, head, lines, bus, extras):
+    """One wearable unit: two sensor boards, a controller and two boxes below."""
+    s.group(ax, x, 1.5, 7.0, 10.1, label)
+    bx, bw = x + 0.25, 3.15
+    cols = [bx, bx + bw + 0.2]
+    tops = [s.box(ax, cols[i], TOP[0], bw, TOP[1], *boards[i]) for i in range(2)]
+    main = s.box(ax, bx, MID[0], 6.5, MID[1], head, lines, fill=s.BLUE_FILL, edge=s.BLUE, lw=1.8)
+    for i in range(2):
+        b = s.box(ax, cols[i], BOT[0], bw, BOT[1], *extras[i])
+        s.wire(ax, [(b.cx, MID[0]), b.top()], lw=s.LW)
+    bus_y = 8.35
+    s.wire(ax, [main.top(), (main.cx, bus_y)], color=s.BLUE, lw=s.LW_LINK)
+    s.wire(ax, [(tops[0].cx, bus_y), (tops[1].cx, bus_y)], color=s.BLUE, lw=s.LW_LINK)
+    for b in tops:
+        s.wire(ax, [(b.cx, bus_y), b.bottom()], color=s.BLUE, lw=s.LW_LINK)
+    s.text(ax, main.cx + 0.25, 7.9, bus, fs=s.FS_SMALL, color=s.BLUE)
+    return main
+
+
 def main():
     fig, ax = s.canvas(H)
     s.title(ax, H, "SAATHI system architecture",
-            "A boot-mounted motion sensor, a wrist unit built on the MYOSA Mini kit, and a command station.")
+            "A wrist unit and a boot unit, both built from the MYOSA Mini kit, and a command station.")
 
-    # ---------------------------------------------------------- boot pod
-    s.group(ax, 0.3, 1.5, 4.9, 6.75, "Boot pod")
-    imu = s.box(ax, 0.55, MID[0], 4.4, MID[1], "MPU6050 board",
-                ["accelerometer + gyro", "I2C address 0x69", "worn on the instep"])
-    s.box(ax, 0.55, BOT[0], 4.4, BOT[1], "Link to wrist",
-          ["A: 1.8 m cable, I2C", "B: boot ESP32,", "    ESP-NOW"])
+    wrist = unit(ax, 0.3, "Wrist unit",
+                 [("APDS9960", ["proximity, 0x39", "glove gestures"]),
+                  ("OLED", ["SSD1306, 0x3C", "arrow and status"])],
+                 "MYOSA motherboard (ESP32)",
+                 ["Man-down alarm and glove controls",
+                  "Shows the arrow sent by the boot unit"],
+                 "JST chain, I2C at 400 kHz",
+                 [("On-board alerts", ["buzzer, GPIO12", "blue LED, GPIO2"]),
+                  ("Power", ["5 V over USB", "from a power bank"])])
 
-    # -------------------------------------------------------- wrist unit
-    s.group(ax, 6.8, 1.5, 10.8, 10.1, "Wrist unit (MYOSA Mini kit)")
-    bx, bw, gap = 7.05, 3.3, 0.2
-    cols = [bx + i * (bw + gap) for i in range(3)]
-    sensors = [
-        s.box(ax, cols[0], TOP[0], bw, TOP[1], "BMP180", ["barometer, 0x77", "floor changes"]),
-        s.box(ax, cols[1], TOP[0], bw, TOP[1], "APDS9960", ["gesture, 0x39", "glove gestures"]),
-        s.box(ax, cols[2], TOP[0], bw, TOP[1], "OLED", ["SSD1306, 0x3C", "status display"]),
-    ]
-    mb = s.box(ax, bx, MID[0], 10.3, MID[1], "MYOSA motherboard (ESP32-WROOM-32E)",
-               ["Tracks position from boot motion and counts floors",
-                "Raises alarms, drives the display, reports by radio"],
-               fill=s.BLUE_FILL, edge=s.BLUE, lw=1.8)
-    alerts = s.box(ax, cols[0], BOT[0], bw, BOT[1], "On-board alerts",
-                   ["buzzer, GPIO12", "blue LED, GPIO2"])
-    addons = s.box(ax, cols[1], BOT[0], bw, BOT[1], "Header add-ons",
-                   ["motor, GPIO26", "button, GPIO27", "battery, GPIO34"])
-    power = s.box(ax, cols[2], BOT[0], bw, BOT[1], "Battery power",
-                  ["Li-ion 2000 mAh", "TP4056 charger", "MT3608, 5.0 V"])
+    boot = unit(ax, 9.0, "Boot unit",
+                [("MPU6050", ["accel + gyro, 0x69", "sampled at 200 Hz"]),
+                 ("BMP180", ["barometer, 0x77", "confirms floors"])],
+                "ESP32 dev board",
+                ["Tracks position, counts stairs and floors",
+                 "Keeps the way back to the entrance"],
+                "jumper wires, I2C at 400 kHz",
+                [("Printed mount", ["sensor plate tied", "to the laces"]),
+                 ("Power", ["5 V over USB", "from a power bank"])])
 
-    # I2C bus from the motherboard up to the three sensor boards
-    bus_y = 8.35
-    s.wire(ax, [mb.top(), (mb.cx, bus_y)], color=s.BLUE, lw=s.LW_LINK)
-    s.wire(ax, [(sensors[0].cx, bus_y), (sensors[2].cx, bus_y)], color=s.BLUE, lw=s.LW_LINK)
-    for b in sensors:
-        s.wire(ax, [(b.cx, bus_y), b.bottom()], color=s.BLUE, lw=s.LW_LINK)
-    s.text(ax, mb.cx + 0.25, 7.9, "JST chain, I2C at 100 kHz", fs=s.FS_SMALL, color=s.BLUE)
-
-    # motherboard to alerts, add-ons and power
-    s.arrow(ax, (alerts.cx, MID[0]), alerts.top(), lw=s.LW)
-    s.arrow(ax, (addons.cx, MID[0]), addons.top(), lw=s.LW, heads="<->")
-    s.arrow(ax, power.top(), (power.cx, MID[0]), lw=s.LW)
-    s.text(ax, power.cx + 0.2, (MID[0] + BOT[0] + BOT[1]) / 2, "5 V", fs=s.FS_SMALL, color=s.MUTED)
-
-    # --------------------------------------------------- command station
-    s.group(ax, 19.2, 1.5, 4.5, 6.75, "Command station")
-    gw = s.box(ax, 19.45, MID[0], 4.0, MID[1], "Gateway ESP32",
-               ["ESP-NOW in", "USB serial out", "460800 baud"])
-    dash = s.box(ax, 19.45, BOT[0], 4.0, BOT[1], "Laptop",
-                 ["Python dashboard", "position, floor", "and alarms"])
+    s.group(ax, 17.7, 1.5, 6.0, 6.75, "Command station")
+    gw = s.box(ax, 17.95, MID[0], 5.5, MID[1], "Gateway ESP32",
+               ["hears both units by radio", "USB serial out, 460800 baud"])
+    dash = s.box(ax, 17.95, BOT[0], 5.5, BOT[1], "Laptop",
+                 ["Python dashboard: track, floor,", "alarms, link health;", "records every run"])
     s.arrow(ax, gw.bottom(), dash.top(), color=s.BLUE)
     s.text(ax, gw.cx + 0.25, (MID[0] + BOT[0] + BOT[1]) / 2, "USB", fs=s.FS_SMALL, color=s.BLUE)
 
-    # ------------------------------------------------ links between units
-    s.arrow(ax, imu.right(), mb.left())
-    xm = (imu.right()[0] + mb.left()[0]) / 2
-    s.text(ax, xm, mb.cy + 0.35, "IMU data", fs=s.FS_SMALL, ha="center")
-    s.text(ax, xm, mb.cy - 0.35, "link A or B", fs=s.FS_SMALL, ha="center", color=s.MUTED)
+    # Radio links. The boot unit talks to both; the wrist unit's alarm
+    # events reach the gateway on the same channel.
+    s.arrow(ax, boot.left(), wrist.right(), color=s.ORANGE, dashed=True)
+    xm = (wrist.right()[0] + boot.left()[0]) / 2
+    s.text(ax, xm, boot.cy + 0.35, "status, 10/s", fs=s.FS_SMALL, ha="center", color=s.ORANGE)
+    s.text(ax, xm, boot.cy - 0.35, "return request", fs=s.FS_SMALL, ha="center", color=s.ORANGE)
 
-    s.arrow(ax, mb.right(), gw.left(), color=s.ORANGE, dashed=True)
-    xm = (mb.right()[0] + gw.left()[0]) / 2
-    s.text(ax, xm, mb.cy + 0.35, "ESP-NOW", fs=s.FS_SMALL, ha="center", color=s.ORANGE)
-    s.text(ax, xm, mb.cy - 0.35, "channel 1", fs=s.FS_SMALL, ha="center", color=s.ORANGE)
+    s.arrow(ax, boot.right(), gw.left(), color=s.ORANGE, dashed=True)
+    xm = (boot.right()[0] + gw.left()[0]) / 2
+    s.text(ax, xm, boot.cy + 0.35, "samples,", fs=s.FS_SMALL, ha="center", color=s.ORANGE)
+    s.text(ax, xm, boot.cy - 0.35, "position", fs=s.FS_SMALL, ha="center", color=s.ORANGE)
 
-    # -------------------------------------------------------------- legend
     x = s.legend_line(ax, 0.5, 0.8, "wired data (I2C, USB)", color=s.BLUE)
-    x = s.legend_line(ax, x + 0.8, 0.8, "radio link (ESP-NOW)", color=s.ORANGE, dashed=True)
-    s.legend_line(ax, x + 0.8, 0.8, "boot link, option A or B", color=s.INK)
+    s.legend_line(ax, x + 0.8, 0.8, "radio link (ESP-NOW, channel 1)", color=s.ORANGE, dashed=True)
 
     return s.save(fig, ax, "saathi_architecture.png")
 
