@@ -60,8 +60,10 @@ public:
   static constexpr nav_t BEND_DOT = (nav_t)0.82;      // about 35 degrees
   static constexpr nav_t BEND_MIN_M = (nav_t)0.15;
   static constexpr nav_t REACHED_M = (nav_t)0.5;
+  static constexpr nav_t ARRIVED_M = (nav_t)1.0;      // around the entry point
+  static constexpr int LOOK_AHEAD = 3;                // breadcrumbs
   static constexpr nav_t OFF_ROUTE_M = (nav_t)2.0;
-  static constexpr nav_t ENTRY_AREA_M = (nav_t)0.8;
+  static constexpr nav_t ENTRY_AREA_M = (nav_t)1.5;
   static constexpr nav_t UTURN_DEG = (nav_t)150;
   static constexpr nav_t STRAIGHT_DEG = (nav_t)20;
 
@@ -140,11 +142,39 @@ public:
         stop(Cue::LeftEntryArea);
       return;
     }
-    while (stance && distance(x, y, px_[index_], py_[index_]) <= REACHED_M) {
-      if (--index_ < 0) {
-        cue_ = Cue::NearStart;
-        hasAngle_ = hasRange_ = false;
-        return;
+    if (stance) {
+      // One stride of the instrumented foot is longer than the spacing of the
+      // breadcrumbs, so the foot can land beyond a breadcrumb without ever
+      // being within reach of it. Aim at the nearest of the next few; when
+      // off the route, at the nearest of all that are left.
+      const int last = cue_ == Cue::OffRoute || index_ < LOOK_AHEAD ? 0 : index_ - LOOK_AHEAD;
+      nav_t nearest = distance(x, y, px_[index_], py_[index_]);
+      for (int j = index_ - 1; j >= last; j--) {
+        const nav_t d = distance(x, y, px_[j], py_[j]);
+        if (d < nearest) {
+          nearest = d;
+          index_ = j;
+        }
+      }
+      // A breadcrumb is done with when the foot is on it, or already nearer
+      // to the one after it than that one is to this. The entry point itself
+      // counts as reached within ARRIVED_M: the position estimate is not
+      // better than that after a walk.
+      for (;;) {
+        const nav_t d = distance(x, y, px_[index_], py_[index_]);
+        if (index_ == 0) {
+          if (d > ARRIVED_M)
+            break;
+          index_ = -1;
+          cue_ = Cue::NearStart;
+          hasAngle_ = hasRange_ = false;
+          return;
+        }
+        const nav_t next = distance(x, y, px_[index_ - 1], py_[index_ - 1]);
+        const nav_t step = distance(px_[index_], py_[index_], px_[index_ - 1], py_[index_ - 1]);
+        if (d > REACHED_M && next >= step)
+          break;
+        index_--;
       }
     }
     const nav_t tx = px_[index_], ty = py_[index_];

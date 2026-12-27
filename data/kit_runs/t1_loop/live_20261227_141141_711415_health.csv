@@ -1,0 +1,3 @@
+host_s,imu_rows,packets_missing,duplicates,invalid,tx_errors,gw_rx,gw_lost,overflow,bad,startup_invalid,status
+0.025,0,0,0,0,0,,,,,0,NO LIVE DATA
+1.026,0,0,0,0,0,,,,,0,NO LIVE DATA

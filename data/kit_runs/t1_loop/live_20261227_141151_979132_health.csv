@@ -1,0 +1,9 @@
+host_s,imu_rows,packets_missing,duplicates,invalid,tx_errors,gw_rx,gw_lost,overflow,bad,startup_invalid,status
+0.009,0,0,0,0,0,,,,,0,NO LIVE DATA
+1.01,200,0,0,0,0,715,3,0,0,0,ALIGN / hold still
+2.01,400,0,0,0,0,735,3,0,0,0,ALIGN / hold still
+3.016,610,0,0,0,0,755,3,0,0,0,HOLD STILL / 0 of 100
+4.041,810,0,0,0,0,775,3,0,0,0,HOLD STILL / 0 of 100
+5.062,1010,0,0,0,0,795,3,0,0,0,HOLD STILL / 0 of 100
+6.072,1010,0,0,0,0,803,3,0,0,0,NO LIVE DATA
+7.074,1010,0,0,0,0,803,3,0,0,0,NO LIVE DATA

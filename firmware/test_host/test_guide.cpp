@@ -38,6 +38,8 @@ static void turns() {
     g.update(0, (nav_t)0.5, 0, true);
     CHECK(g.cue() == Cue::NearStart);
     g.update(0, (nav_t)1.0, 0, true);
+    CHECK(g.cue() == Cue::NearStart);
+    g.update(0, (nav_t)1.6, 0, true);
     CHECK(g.cue() == Cue::LeftEntryArea);
 }
 
@@ -49,7 +51,7 @@ static void order() {
     CHECK(g.count() == 5);
     CHECK(g.begin(0, (nav_t)-4.1));
     CHECK(!g.begin(0, (nav_t)-4.1));
-    g.update(0, 0, 0, true);
+    g.update((nav_t)2.5, -3, 0, true);
     CHECK(g.cue() == Cue::OffRoute);
     g.update(0, -3, 0, false);
     CHECK(g.index() == 3);
@@ -58,6 +60,29 @@ static void order() {
     g.update(0, -3, 0, true);
     CHECK(!g.hasAngle());
     CHECK(g.cue() == Cue::LevelChange);
+}
+
+// A stride is longer than the breadcrumb spacing: the foot lands beyond a
+// breadcrumb without coming within reach of it, and the guide must not send
+// the wearer back for it.
+static void strides() {
+    static Guide g;
+    g.reset();
+    g.add(0, (nav_t)-2.2);
+    g.add(0, (nav_t)-4.1);
+    g.add(0, (nav_t)-6.0);
+    CHECK(g.count() == 7);
+    CHECK(g.begin(0, (nav_t)-6.0));
+    g.update((nav_t)0.3, (nav_t)-4.3, 2 * HALF_PI, true); // past the one at -5
+    CHECK(g.index() == 3);
+    CHECK(g.cue() == Cue::Straight);
+    g.update((nav_t)2.6, (nav_t)-3.0, HALF_PI, true);
+    CHECK(g.cue() == Cue::OffRoute);
+    g.update((nav_t)0.2, (nav_t)-1.6, HALF_PI, true);   // back on the route further on
+    CHECK(g.index() == 1);
+    g.update((nav_t)0.4, (nav_t)-0.7, HALF_PI, true);   // within a metre of the entry
+    CHECK(g.cue() == Cue::NearStart);
+    CHECK(g.finished());
 }
 
 static void limits() {
@@ -100,6 +125,7 @@ static void core() {
 int main() {
     turns();
     order();
+    strides();
     limits();
     core();
     if (failures)

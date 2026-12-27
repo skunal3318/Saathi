@@ -132,7 +132,9 @@ ruler (40 mm across, about 70 mm along), so its slots allow 2 mm either way
 along the board. `fit_test.stl` is the four motherboard posts on a thin
 frame, to be printed and tried before the full plate.
 
-Designed on 26 December 2026; not printed yet.
+Printed on 27 December 2026. All three boards fit and screw down. As built,
+the APDS9960 board is in the middle bay and the OLED in the end bay; the two
+bays are identical, so either order works.
 
 ![Wrist mount](../hardware/wrist_mount/preview.png)
 

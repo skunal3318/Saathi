@@ -28,13 +28,33 @@ class Checks(unittest.TestCase):
         g.add((0,-4.1))
         self.assertEqual(len(g.points),5)
         g.begin((0,-4.1))
-        g.update((0,0),0,True)
+        g.update((2.5,-3),0,True)
         self.assertEqual(g.cue,'OFF ROUTE')
         g.update((0,-3),0,False)
         self.assertEqual(g.index,3)
         g.stop('LEVEL CHANGE')
         g.update((0,-3),0,True)
         self.assertIsNone(g.angle)
+
+    def test_strides(self):
+        # The foot lands beyond a breadcrumb without coming within reach of it.
+        g=Guide()
+        for y in (-2.2,-4.1,-6.0):
+            g.add((0,y))
+        self.assertEqual(len(g.points),7)
+        g.begin((0,-6.0))
+        g.update((.3,-4.3),math.pi,True)
+        self.assertEqual((g.index,g.cue),(3,'STRAIGHT'))
+        g.update((2.6,-3.0),math.pi/2,True)
+        self.assertEqual(g.cue,'OFF ROUTE')
+        g.update((.2,-1.6),math.pi/2,True)
+        self.assertEqual(g.index,1)
+        g.update((.4,-.7),math.pi/2,True)
+        self.assertEqual(g.cue,'NEAR START')
+        g.update((0,1.0),0,True)
+        self.assertEqual(g.cue,'NEAR START')
+        g.update((0,1.6),0,True)
+        self.assertEqual(g.cue,'LEFT ENTRY AREA')
 
     def test_latch(self):
         a=Alarm()

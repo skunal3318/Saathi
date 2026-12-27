@@ -55,15 +55,33 @@ class Guide:
         if self.block or self.index is None:
             return
         if self.index < 0:
-            if dist(xy,self.points[0]) > .8:
+            if dist(xy,self.points[0]) > 1.5:
                 self.stop('LEFT ENTRY AREA')
             return
-        while stance and dist(xy,self.points[self.index]) <= .5:
-            self.index -= 1
-            if self.index < 0:
-                self.cue = 'NEAR START'
-                self.range = self.angle = None
-                return
+        if stance:
+            # Same rules as Guide::update in firmware/lib/saathi_nav/guide.h:
+            # aim at the nearest of the next three breadcrumbs (of all that
+            # are left when off the route), drop a breadcrumb once the foot
+            # is on it or past it, and accept the entry point within 1 m.
+            last = 0 if self.cue == 'OFF ROUTE' or self.index < 3 else self.index-3
+            nearest = dist(xy,self.points[self.index])
+            for j in range(self.index-1, last-1, -1):
+                d = dist(xy,self.points[j])
+                if d < nearest:
+                    nearest, self.index = d, j
+            while True:
+                d = dist(xy,self.points[self.index])
+                if self.index == 0:
+                    if d > 1.0:
+                        break
+                    self.index = -1
+                    self.cue = 'NEAR START'
+                    self.range = self.angle = None
+                    return
+                step = dist(self.points[self.index],self.points[self.index-1])
+                if d > .5 and dist(xy,self.points[self.index-1]) >= step:
+                    break
+                self.index -= 1
         x,y = self.points[self.index]
         self.range = dist(xy,(x,y))
         self.angle = None

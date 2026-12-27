@@ -62,7 +62,12 @@ Fire and rescue services, and anyone who has to work inside large buildings with
 
 <!-- TODO: real photos, each in a block like the ones below. File names lowercase, no spaces, in this folder:
      saathi_cover.jpg (the worn system; also the cover image, REQUIRED),
-     saathi_boot_unit.jpg, saathi_wrist_unit.jpg, saathi_oled_alarm.jpg -->
+     saathi_boot_unit.jpg, saathi_oled_alarm.jpg -->
+
+<p align="center">
+  <img src="saathi_wrist_unit.jpg" width="800"><br/>
+  <i>The wrist unit on its printed mount: OLED, APDS9960 gesture board and the MYOSA motherboard with its buzzer</i>
+</p>
 
 <p align="center">
   <img src="saathi_test_setup.jpg" width="800"><br/>
@@ -126,7 +131,7 @@ Fire and rescue services, and anyone who has to work inside large buildings with
 
 **The same filter on the wearable.** The filter was developed in Python on the laptop and then ported to C++ for the ESP32. Both versions were run over all our recordings: step, stair and floor counts are identical, and positions agree to within 0.02 mm in single precision. On the boot unit the sampling loop never waits for the filter: each IMU sample goes into a queue, and a separate task on the ESP32's second core runs the filter. The wearable therefore knows its own position even when the radio link to the command station is lost, which happened in several of our walks.
 
-On the kit one filter update takes 0.23 ms (0.25 ms at worst) inside the full firmware with the radio running, against the 5 ms available between samples, and no sample was dropped in any recorded run. In the 20 runs where the laptop received the whole walk, the position computed on the shoe and the position computed on the laptop ended within 4 cm of each other.
+On the kit one filter update takes 0.23 ms (0.25 ms at worst) inside the full firmware with the radio running, against the 5 ms available between samples, and no sample was dropped in any recorded run. In the 29 runs where the laptop followed the whole walk, the position computed on the shoe and the position computed on the laptop ended within 12 cm of each other, and within 4 cm in the 20 runs recorded before the laptop was allowed to bridge two lost radio packets.
 
 ### 2. Floor detection
 
@@ -154,7 +159,7 @@ The glove controls were tried with a bare hand, leather gloves and thick dark wi
 
 ### 4. Back-to-exit guidance
 
-**Breadcrumbs.** On the way in, the wearable drops a breadcrumb every metre and at every bend of more than about 35 degrees. When the wearer asks for it (the button on the motherboard held for two seconds), the wrist unit sends the request to the boot unit and the breadcrumbs are followed in reverse.
+**Breadcrumbs.** On the way in, the wearable drops a breadcrumb every metre and at every bend of more than about 35 degrees. When the wearer asks for it (the button on the motherboard held for two seconds), the wrist unit sends the request to the boot unit and the breadcrumbs are followed in reverse, always aiming at the nearest one still ahead.
 
 **An arrow on the wrist.** The OLED shows an arrow to the next breadcrumb, the turn in degrees, the distance to that breadcrumb and the straight-line distance to the exit. The arrow is relative to the instrumented foot and is refreshed each time that foot is flat on the ground, because that is the only moment the heading can be trusted; between steps the last arrow stays on screen. More than 2 m from the route the display says OFF ROUTE instead of pointing somewhere it cannot justify.
 
@@ -162,9 +167,9 @@ The glove controls were tried with a bare hand, leather gloves and thick dark wi
 
 **Limits.** Guidance covers the entry floor. Once a floor change is counted it stops and says so, since a breadcrumb trail drawn in two dimensions cannot lead someone down a staircase safely.
 
-**On the kit.** In the first walk with the request sent from the wrist, the arrow stayed within 3 to 17 degrees of straight ahead on the way back, apart from one cue of 21 degrees, and the display reached NEAR START with the foot 0.3 m from where it began.
+**On the kit.** Five runs on an L-shaped route of about 8.5 m: walk in, ask for the return from the wrist, then follow only the arrow. All five ended with NEAR START, 24 to 30 s after the request, with the toe 0.19 to 0.84 m from the tape at the entry (mean 0.49 m).
 
-<!-- TODO: add the return trials on the kit (distance from the start mark at NEAR START, five runs on the L route). -->
+These five were the second attempt. In the first five only two reached NEAR START. A breadcrumb counted as reached only if the instrumented foot landed within 0.5 m of it, but that foot lands every 1.2 to 1.5 m, so it could step past a breadcrumb and be sent back for it; and the entry point had to be reached to within 0.5 m, which is tighter than the position estimate after a walk. The guide now aims at the nearest of the next three breadcrumbs, drops one once the foot is past it, and announces NEAR START within 1 m of the entry. Both sets of runs are in the repository.
 
 ### 5. Command station
 
@@ -185,18 +190,19 @@ The glove controls were tried with a bare hand, leather gloves and thick dark wi
 | Alarm level at 3 m, phone sound meter | 6 | 66 to 70 dB(A); our target was 95 |
 | Straight walk, about 6.8 m out and back | 5 | back within 0.22 to 0.44 m of the start after about 13.6 m |
 | L-shaped walk, about 8.5 m out and back | 5 | back within 0.09 to 0.44 m of the start after about 17 m |
-| Rectangle 2.4 m by 1.04 m, four laps | 1 | 0.49 m from the start after 27.5 m and 16 corners |
-| Wearable against command station | 20 | final positions within 0.04 m; no samples dropped |
+| Rectangle 2.4 m by 1.04 m, five laps (about 34 m, 20 corners) | 9 | ended a mean 0.33 m from the start, 1.0 % of the distance; worst 0.56 m |
+| Return by arrow, L-shaped route of about 8.5 m | 5 | NEAR START in all five, toe 0.19 to 0.84 m from the entry mark |
+| Wearable against command station | 29 | final positions within 0.12 m, within 0.04 m in the first 20; no samples dropped |
 
-The walking routes were laid out by eye, not with tape on the floor, so the route lengths are approximate and the return-to-start figures assume the wearer stopped where they began. What does not depend on that: six straight walks ended within 6 cm of each other at the far end, and the right-angle corner of the L came out at 89 to 90 degrees.
+The rectangle runs were four clockwise and five anticlockwise; a tenth was stopped by a loose IMU wire just before the end of its last lap and is not counted. The walking routes were laid out by eye, not with tape on the floor, so the route lengths are approximate and the return-to-start figures assume the wearer stopped where they began. What does not depend on that: six straight walks ended within 6 cm of each other at the far end, and the right-angle corner of the L came out at 89 to 90 degrees.
 
 What does not work well yet:
 
 - Everything was done by one wearer, on one staircase and in one home. Heading drifts with no correction.
-- Eleven recordings were cut short by a sensor fault. The boot unit's ESP32 is still held by the laces with jumper wires to the sensor boards, and a wire that moves is the likely cause. The firmware reports the fault instead of guessing, but a wearable has to be wired better than this.
+- Twelve recordings were cut short by a sensor fault. The boot unit's ESP32 is still held by the laces with jumper wires to the sensor boards, and a wire that moves is the likely cause. The firmware reports the fault instead of guessing, but a wearable has to be wired better than this.
 - The radio lost between 0.1 % and 1 % of packets. On the L route the laptop lost three packets in a row near the far end in every run and stopped its track; the wearable's own navigation carried on.
 - The buzzer is about 25 dB short of the level we wanted.
-- Return guidance has had one walk on the kit so far, and the glove controls have not been worn for a long period to count false triggers.
+- Return guidance has only been walked on one short route with a single corner, and the glove controls have not been worn for a long period to count false triggers.
 
 **Earlier results.** Before the kit arrived we built a prototype on breakout modules of the same chips (an ESP32 dev board with an MPU6050 and a BMP180 on the left shoe). These are development results on routes we know:
 
@@ -240,7 +246,7 @@ The nominal floor height is 2.64 m. The inertial height depends strongly on the 
 | Layer | Technology |
 |---|---|
 | Hardware | MYOSA Mini kit: motherboard (ESP32-WROOM-32E), MPU6050, BMP180, APDS9960, SSD1306 OLED |
-| Add-on hardware | Two ESP32 dev boards (boot unit, USB gateway); 3D-printed PLA sensor mount for the shoe; USB power banks |
+| Add-on hardware | Two ESP32 dev boards (boot unit, USB gateway); 3D-printed PLA mounts for the shoe sensors and the wrist unit; USB power banks |
 | Firmware | C++ (Arduino framework) on PlatformIO; register-level sensor drivers; Adafruit SSD1306 and GFX for drawing |
 | Navigation | Error-state EKF with zero-velocity updates, GLRT stance detector, stair and floor logic |
 | Radio | ESP-NOW broadcast with CRC-32 between boot unit, wrist unit and gateway, no router |
@@ -331,7 +337,7 @@ Saathi/
 ├── tools/                accelerometer calibration, link check, test runners
 ├── analysis/             offline analysis of the pilot recordings
 ├── calib/                accelerometer calibration
-├── hardware/             printed shoe mount (OpenSCAD and STL)
+├── hardware/             printed shoe and wrist mounts (OpenSCAD and STL)
 ├── data/                 recorded runs; kit_runs/ holds the validation on the kit
 ├── results/              metrics and figures
 ├── docs/                 bring-up guide, validation plan, hardware notes, data format, diagrams
