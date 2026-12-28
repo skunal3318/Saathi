@@ -11,6 +11,12 @@
 #include <Adafruit_SSD1306.h>
 #include <Wire.h>
 
+// 0 as the board is printed, 2 turned half a circle. Set in platformio.ini
+// for the way the wrist unit is worn.
+#ifndef OLED_ROTATION
+#define OLED_ROTATION 0
+#endif
+
 struct Screen {
   static constexpr uint8_t ADDRESS = 0x3c;
   static constexpr int CHUNK = 16, CHUNKS = 1024 / CHUNK, PER_PAGE = 128 / CHUNK;
@@ -29,6 +35,7 @@ struct Screen {
       Wire.beginTransmission(ADDRESS);
       Wire.write(pageMode, sizeof pageMode);
       present = Wire.endTransmission() == 0;
+      gfx.setRotation(OLED_ROTATION);
       gfx.clearDisplay();
       gfx.setTextColor(SSD1306_WHITE);
       gfx.setTextWrap(false);

@@ -60,13 +60,21 @@ Fire and rescue services, and anyone who has to work inside large buildings with
 
 ### Images
 
-<!-- TODO: real photos, each in a block like the ones below. File names lowercase, no spaces, in this folder:
-     saathi_cover.jpg (the worn system; also the cover image, REQUIRED),
-     saathi_boot_unit.jpg, saathi_oled_alarm.jpg -->
+<!-- TODO: saathi_cover.jpg in this folder: the worn system, shoe and wrist in one frame. Also the cover image, REQUIRED. -->
 
 <p align="center">
   <img src="saathi_wrist_unit.jpg" width="800"><br/>
   <i>The wrist unit on its printed mount: OLED, APDS9960 gesture board and the MYOSA motherboard with its buzzer</i>
+</p>
+
+<p align="center">
+  <img src="saathi_wrist_worn.jpg" width="380"><br/>
+  <i>The wrist unit worn on the forearm: OLED nearest the elbow, the APDS9960 in the middle and the motherboard with its buzzer towards the hand</i>
+</p>
+
+<p align="center">
+  <img src="saathi_boot_unit.jpg" width="500"><br/>
+  <i>The boot unit: the MPU6050 and BMP180 boards on the printed mount over the toe, wired to the ESP32 board tied into the laces</i>
 </p>
 
 <p align="center">
@@ -79,7 +87,10 @@ Fire and rescue services, and anyone who has to work inside large buildings with
   <i>The wrist display, drawn on a laptop by the firmware's own drawing code: alignment, walking in, three return arrows, arrival at the entrance, pre-alarm and alarm</i>
 </p>
 
-<!-- TODO: follow this with a photo of the real OLED on the wrist unit. -->
+<p align="center">
+  <img src="saathi_oled_status.jpg" width="500"><br/>
+  <i>The real display on the wrist unit before a walk: distance to the entry, floor, path length, breadcrumbs, height and temperature</i>
+</p>
 
 <p align="center">
   <img src="saathi_dashboard.png" width="800"><br/>
@@ -155,6 +166,8 @@ On the kit one filter update takes 0.23 ms (0.25 ms at worst) inside the full fi
 
 The glove controls were tried with a bare hand, leather gloves and thick dark winter gloves, 50 swipes and 20 holds each. Every swipe was recognised in all three. The holds were 20 of 20 with both gloves and 19 of 20 with the bare hand, where the one miss was the tester not making the gesture. We did not have a structural firefighting glove to try.
 
+To look for false triggers the wrist unit was worn for 30 minutes of ordinary desk work, with every swipe and hold the sensor recognised reported to the laptop. It recognised none, so nothing was cancelled and no Mayday was started by accident. Three deliberate swipes straight afterwards were all reported, which confirms the count.
+
 **The buzzer is too quiet.** A phone sound meter 3 m from the wrist unit read 66 to 70 dB(A) during the alarm, over a background of 44 dB(A). A phone is not a calibrated meter, but the gap to the 95 dB(A) we set ourselves is far larger than any calibration error. The on-board buzzer is fine for a bench; a real unit needs a separate sounder.
 
 ### 4. Back-to-exit guidance
@@ -187,6 +200,7 @@ These five were the second attempt. In the first five only two reached NEAR STAR
 | Man-down timing | 10 | pre-alarm 20.3 to 20.6 s, alarm 30.3 to 30.6 s after the last movement |
 | Glove swipes: bare hand, leather, winter glove | 50 each | 50 of 50 recognised in each |
 | Glove holds: bare hand, leather, winter glove | 20 each | 19, 20 and 20 recognised |
+| False swipes or holds while worn at a desk | 30 minutes | none |
 | Alarm level at 3 m, phone sound meter | 6 | 66 to 70 dB(A); our target was 95 |
 | Straight walk, about 6.8 m out and back | 5 | back within 0.22 to 0.44 m of the start after about 13.6 m |
 | L-shaped walk, about 8.5 m out and back | 5 | back within 0.09 to 0.44 m of the start after about 17 m |
@@ -202,7 +216,7 @@ What does not work well yet:
 - Twelve recordings were cut short by a sensor fault. The boot unit's ESP32 is still held by the laces with jumper wires to the sensor boards, and a wire that moves is the likely cause. The firmware reports the fault instead of guessing, but a wearable has to be wired better than this.
 - The radio lost between 0.1 % and 1 % of packets. On the L route the laptop lost three packets in a row near the far end in every run and stopped its track; the wearable's own navigation carried on.
 - The buzzer is about 25 dB short of the level we wanted.
-- Return guidance has only been walked on one short route with a single corner, and the glove controls have not been worn for a long period to count false triggers.
+- Return guidance has only been walked on one short route with a single corner. The false-trigger check on the glove controls was 30 minutes seated at a desk, not crawling or handling equipment.
 
 **Earlier results.** Before the kit arrived we built a prototype on breakout modules of the same chips (an ESP32 dev board with an MPU6050 and a BMP180 on the left shoe). These are development results on routes we know:
 

@@ -123,8 +123,9 @@ direction the board faces is set once (`FORWARD_DEG`, see `bringup.md`).
 
 `hardware/wrist_mount/wrist_mount.scad` is a printed plate for the forearm
 with the motherboard, the OLED board and the APDS9960 board in a row, each on
-four posts. The motherboard's USB-C end points to the elbow and the APDS9960
-is nearest the hand. The plate is 182 mm by 58 mm, with two pairs of strap
+four posts. It is worn with the motherboard towards the hand, the APDS9960 in
+the middle and the OLED nearest the elbow, so the display is turned through
+180 degrees in the firmware (`OLED_ROTATION=2` in `platformio.ini`). The plate is 182 mm by 58 mm, with two pairs of strap
 slots and two tie holes at each end.
 
 The screw holes are slots. The motherboard's hole spacing was taken with a

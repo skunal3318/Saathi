@@ -327,7 +327,9 @@ def main():
     notices={'CANCEL':'c','MAYDAY REQUEST':'m','MAYDAY CONFIRM':'y','CLEAR':'x',
              'RETURN':'b','ALARM':'a'}
     def wearable(notice):
-        if notice=='PRE-ALARM':
+        if notice in ('GLOVE SWIPE','GLOVE HOLD'):
+            action=notice               # logged only; what it did arrives as its own notice
+        elif notice=='PRE-ALARM':
             action='DEVICE PRE-ALARM'
             k.events.append(f'{k.t or 0:.1f}s  {action}')
         else:

@@ -8,7 +8,9 @@ SAMPLE = struct.Struct("<I6h")
 EVENT = struct.Struct("<HBB3I")
 # Notices sent by the wearable when the wearer acts on the alarm.
 NOTICES = {1: "CANCEL", 2: "MAYDAY REQUEST", 3: "MAYDAY CONFIRM", 4: "CLEAR",
-           5: "RETURN", 6: "PRE-ALARM", 7: "ALARM"}
+           5: "RETURN", 6: "PRE-ALARM", 7: "ALARM",
+           # every gesture the wrist sensor recognised, used or not
+           8: "GLOVE SWIPE", 9: "GLOVE HOLD"}
 # Position and guidance computed on the wearable itself, twice a second.
 NAV = struct.Struct("<HBB3I2iIhbBHhHHHH")
 CUES = ("OUTBOUND", "STRAIGHT", "LEFT", "RIGHT", "U-TURN", "WAIT FOR STANCE", "OFF ROUTE",

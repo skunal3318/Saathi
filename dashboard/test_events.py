@@ -20,7 +20,7 @@ class Events(unittest.TestCase):
         d = make_decoder()
         good = line(3, 5)
         list(d.feed(good[:10] + b"0" + good[11:] if good[10:11] != b"0" else good[:10] + b"1" + good[11:]))
-        list(d.feed(line(9, 6)))            # unknown code
+        list(d.feed(line(99, 6)))           # unknown code
         list(d.feed(line(1, 7, magic=0x5341)))
         self.assertFalse(d.events)
         self.assertEqual(d.invalid, 3)

@@ -25,6 +25,10 @@ enum class Notice : uint8_t {
   Return = 5,        // wearer asked for back-to-exit guidance
   PreAlarm = 6,
   Alarm = 7,
+  // Every gesture the sensor recognises, whether or not it did anything.
+  // Sent by the wrist unit so false triggers can be counted while it is worn.
+  GloveSwipe = 8,
+  GloveHold = 9,
 };
 
 struct Outputs {

@@ -218,6 +218,7 @@ static void tick(uint32_t ms) {
       const int n = snprintf(line, sizeof line, "# SAATHI glove %s prox %u\n",
                              seen == Input::Swipe ? "swipe" : "hold", unsigned(proximity));
       sendUsb(line, n);
+      notify(seen == Input::Swipe ? Notice::GloveSwipe : Notice::GloveHold);
     }
     if (in == Input::None)
       in = seen;

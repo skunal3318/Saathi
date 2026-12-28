@@ -9,8 +9,10 @@ one session. It has to be a local MP4 file; links to video sites are rejected.
   laptop, dashboard open and readable from where the camera stands.
 - Route marked with tape: a start mark, 8 to 10 m with one turn, and a
   staircase of one flight close by.
-- `FLIGHT_RISE_M` and `--rise` set for that staircase.
-- Two people: one wears SAATHI, one films. A third at the laptop helps.
+- `--rise` set for that staircase, and `--forward-deg -115` for the mount.
+- Two people are best: one wears SAATHI, one films. Alone, the phone goes on
+  a stand or is propped on a chair for each shot, and the laptop screen is
+  recorded instead of filmed.
 - Phone held sideways, 1080p, in a lit corridor. The OLED is small: film it
   from 20 to 30 cm, and lock the exposure so the display does not bloom.
 - Record the laptop screen for the whole session
@@ -21,8 +23,8 @@ one session. It has to be a local MP4 file; links to video sites are rejected.
 
 | # | Length | What the camera sees | Caption |
 |---|---|---|---|
-| 1 | 10 s | The worn system: boot pod, wrist unit, then the laptop with the gateway | SAATHI: indoor tracking and man-down alarm for firefighters, on the MYOSA Mini kit |
-| 2 | 10 s | Close-up of the boards and their connections | MPU6050 on the boot. BMP180, APDS9960 and OLED on the wrist |
+| 1 | 10 s | The worn system: boot unit, wrist unit, then the laptop with the gateway | SAATHI: indoor tracking and man-down alarm for firefighters, on the MYOSA Mini kit |
+| 2 | 10 s | Close-up of the boards and their connections | MPU6050 and BMP180 on the boot. APDS9960, OLED and the MYOSA motherboard on the wrist |
 | 3 | 10 s | Wearer standing on the start mark; OLED goes from HOLD STILL to 0.0m F+0 | Three seconds of standing still set the starting point. No GPS, no beacons |
 | 4 | 25 s | Wearer walks the route; cut between the OLED distance and the dashboard track | Position from the foot sensor alone: every step resets the velocity error |
 | 5 | 25 s | Wearer holds the button, OLED arrow appears; follow the arrow back to the mark, NEAR START | Back to the exit: an arrow to each breadcrumb, on the wrist |
@@ -53,5 +55,5 @@ with its sound.
 ## Photos in the same session
 
 For the blog: `saathi_cover.jpg` (the worn system, landscape),
-`saathi_boot_pod.jpg`, `saathi_wrist_unit.jpg`, `saathi_oled_alarm.jpg`.
+`saathi_boot_unit.jpg`, `saathi_oled_alarm.jpg`.
 Lowercase names, no spaces.
