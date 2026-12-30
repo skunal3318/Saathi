@@ -1,85 +1,164 @@
-"""System block diagram: wrist unit, boot unit, command station.
+"""System figure: photographs of the three parts of SAATHI with the links between them.
 
-Output: docs/diagrams/saathi_architecture.png
+Output: docs/diagrams/saathi_architecture.png and a copy in blog/.
+The photographs are the ones used in the blog, plus assets/command_station.jpg.
 """
-import saathi_style as s
+import os
+import shutil
 
-H = 13.2
+import matplotlib
+from PIL import Image, ImageDraw, ImageFont
 
-# Row positions (bottom y, height) shared by all three columns.
-TOP = (9.0, 1.85)
-MID = (5.4, 2.1)
-BOT = (1.9, 2.25)
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+FONTS = os.path.join(matplotlib.get_data_path(), "fonts", "ttf")
+
+W, H = 2240, 1170
+INK = (25, 28, 32)
+GREY = (90, 96, 104)
+RADIO = (176, 78, 10)
+USB = (28, 88, 160)
+TOP, PHOTO_H = 120, 680
 
 
-def unit(ax, x, label, boards, head, lines, bus, extras):
-    """One wearable unit: two sensor boards, a controller and two boxes below."""
-    s.group(ax, x, 1.5, 7.0, 10.1, label)
-    bx, bw = x + 0.25, 3.15
-    cols = [bx, bx + bw + 0.2]
-    tops = [s.box(ax, cols[i], TOP[0], bw, TOP[1], *boards[i]) for i in range(2)]
-    main = s.box(ax, bx, MID[0], 6.5, MID[1], head, lines, fill=s.BLUE_FILL, edge=s.BLUE, lw=1.8)
-    for i in range(2):
-        b = s.box(ax, cols[i], BOT[0], bw, BOT[1], *extras[i])
-        s.wire(ax, [(b.cx, MID[0]), b.top()], lw=s.LW)
-    bus_y = 8.35
-    s.wire(ax, [main.top(), (main.cx, bus_y)], color=s.BLUE, lw=s.LW_LINK)
-    s.wire(ax, [(tops[0].cx, bus_y), (tops[1].cx, bus_y)], color=s.BLUE, lw=s.LW_LINK)
-    for b in tops:
-        s.wire(ax, [(b.cx, bus_y), b.bottom()], color=s.BLUE, lw=s.LW_LINK)
-    s.text(ax, main.cx + 0.25, 7.9, bus, fs=s.FS_SMALL, color=s.BLUE)
-    return main
+def font(size, bold=False):
+    return ImageFont.truetype(os.path.join(FONTS, "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"), size)
+
+
+def photo(canvas, draw, path, x, box=None, height=PHOTO_H, y=TOP):
+    im = Image.open(path).convert("RGB")
+    if box:
+        im = im.crop(box)
+    scale = height / im.height
+    im = im.resize((round(im.width * scale), height), Image.LANCZOS)
+    canvas.paste(im, (x, y))
+    draw.rectangle((x - 1, y - 1, x + im.width, y + height), outline=INK, width=2)
+    return im.width, scale
+
+
+def tag(draw, point, at, text):
+    """A label on a dark plate with a leader line to a part in a photograph."""
+    f = font(30)
+    w = draw.textlength(text, font=f)
+    x, y = at
+    px, py = point
+    draw.line((px, py, x if x > px else x + w + 20, y + 22), fill=(255, 255, 255), width=3)
+    draw.ellipse((px - 6, py - 6, px + 6, py + 6), fill=(255, 255, 255), outline=INK)
+    draw.rectangle((x, y, x + w + 20, y + 48), fill=INK)
+    draw.text((x + 10, y + 5), text, font=f, fill=(255, 255, 255))
+
+
+def side_tag(draw, point, x, text):
+    """A label beside a photograph, joined to the part by a thin line."""
+    px, py = point
+    draw.line((px, py, x - 8, py), fill=INK, width=2)
+    draw.ellipse((px - 6, py - 6, px + 6, py + 6), fill=(255, 255, 255), outline=INK, width=2)
+    draw.text((x, py - 20), text, font=font(30), fill=INK)
+
+
+def dashed(draw, points, colour, width=5, dash=18, gap=12):
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        length = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
+        t = 0.0
+        while t < length:
+            a, b = t / length, min(t + dash, length) / length
+            draw.line((x0 + (x1 - x0) * a, y0 + (y1 - y0) * a, x0 + (x1 - x0) * b, y0 + (y1 - y0) * b),
+                      fill=colour, width=width)
+            t += dash + gap
+
+
+def head(draw, tip, direction, colour, size=20):
+    x, y = tip
+    dx, dy = direction
+    draw.polygon([(x, y), (x - dx * size - dy * size * 0.6, y - dy * size - dx * size * 0.6),
+                  (x - dx * size + dy * size * 0.6, y - dy * size + dx * size * 0.6)], fill=colour)
+
+
+def centred(draw, x0, x1, y, text, colour, size=30):
+    f = font(size)
+    draw.text(((x0 + x1 - draw.textlength(text, font=f)) / 2, y), text, font=f, fill=colour)
+
+
+def column(draw, x, title, lines):
+    draw.text((x, TOP + PHOTO_H + 26), title, font=font(40, True), fill=INK)
+    for i, line in enumerate(lines):
+        draw.text((x, TOP + PHOTO_H + 92 + 46 * i), line, font=font(32), fill=INK)
 
 
 def main():
-    fig, ax = s.canvas(H)
-    s.title(ax, H, "SAATHI system architecture",
-            "A wrist unit and a boot unit, both built from the MYOSA Mini kit, and a command station.")
+    canvas = Image.new("RGB", (W, H), (255, 255, 255))
+    d = ImageDraw.Draw(canvas)
+    blog = os.path.join(REPO, "blog")
 
-    wrist = unit(ax, 0.3, "Wrist unit",
-                 [("APDS9960", ["proximity, 0x39", "glove gestures"]),
-                  ("OLED", ["SSD1306, 0x3C", "arrow and status"])],
-                 "MYOSA motherboard (ESP32)",
-                 ["Man-down alarm and glove controls",
-                  "Shows the arrow sent by the boot unit"],
-                 "JST chain, I2C at 400 kHz",
-                 [("On-board alerts", ["buzzer, GPIO12", "blue LED, GPIO2"]),
-                  ("Power", ["5 V over USB", "from a power bank"])])
+    # Boot unit
+    bx = 50
+    bw, s = photo(canvas, d, os.path.join(blog, "saathi_boot_unit.jpg"), bx, (0, 150, 1200, 1756))
+    tag(d, (bx + 390 * s, TOP + 290 * s), (bx + 16, TOP + 20), "MPU6050")
+    tag(d, (bx + 800 * s, TOP + 410 * s), (bx + bw - 150, TOP + 20), "BMP180")
+    tag(d, (bx + 640 * s, TOP + 690 * s), (bx + bw - 250, TOP + 330), "printed mount")
+    tag(d, (bx + 330 * s, TOP + 1270 * s), (bx + bw - 210, TOP + 560), "ESP32 board")
+    column(d, bx, "Boot unit", ["Samples the MPU6050 at 200 Hz", "Works out position, stairs and floor",
+                                "Keeps the trail back to the entry"])
 
-    boot = unit(ax, 9.0, "Boot unit",
-                [("MPU6050", ["accel + gyro, 0x69", "sampled at 200 Hz"]),
-                 ("BMP180", ["barometer, 0x77", "confirms floors"])],
-                "ESP32 dev board",
-                ["Tracks position, counts stairs and floors",
-                 "Keeps the way back to the entrance"],
-                "jumper wires, I2C at 400 kHz",
-                [("Printed mount", ["sensor plate tied", "to the laces"]),
-                 ("Power", ["5 V over USB", "from a power bank"])])
+    # Wrist unit
+    wx = bx + bw + 370
+    ww, s = photo(canvas, d, os.path.join(blog, "saathi_wrist_worn.jpg"), wx)
+    lx = wx + ww + 60
+    side_tag(d, (wx + 430 * s, TOP + 330 * s), lx, "OLED display")
+    side_tag(d, (wx + 420 * s, TOP + 760 * s), lx, "APDS9960")
+    side_tag(d, (wx + 450 * s, TOP + 1180 * s), lx, "MYOSA motherboard")
+    side_tag(d, (wx + 390 * s, TOP + 1510 * s), lx, "buzzer")
+    column(d, wx, "Wrist unit", ["Man-down alarm and glove controls", "Shows distance, floor and return arrow",
+                                 "Sounds the buzzer"])
 
-    s.group(ax, 17.7, 1.5, 6.0, 6.75, "Command station")
-    gw = s.box(ax, 17.95, MID[0], 5.5, MID[1], "Gateway ESP32",
-               ["hears both units by radio", "USB serial out, 460800 baud"])
-    dash = s.box(ax, 17.95, BOT[0], 5.5, BOT[1], "Laptop",
-                 ["Python dashboard: track, floor,", "alarms, link health;", "records every run"])
-    s.arrow(ax, gw.bottom(), dash.top(), color=s.BLUE)
-    s.text(ax, gw.cx + 0.25, (MID[0] + BOT[0] + BOT[1]) / 2, "USB", fs=s.FS_SMALL, color=s.BLUE)
+    # Command station
+    cx = W - 50 - 470
+    cw, s = photo(canvas, d, os.path.join(HERE, "assets", "command_station.jpg"), cx, (0, 50, 780, 560), height=307)
+    tag(d, (cx + 300 * s, TOP + 110 * s), (cx + 16, TOP + 150), "gateway ESP32")
+    tag(d, (cx + 560 * s, TOP + 360 * s), (cx + cw - 130, TOP + 245), "laptop")
+    dy = TOP + 307 + 60
+    dash_h = PHOTO_H - 307 - 60
+    photo(canvas, d, os.path.join(blog, "saathi_dashboard.png"), cx, height=round(470 * 988 / 1690), y=dy + (dash_h - 275) // 2)
+    d.line((cx + cw // 2, TOP + 307 + 4, cx + cw // 2, dy + (dash_h - 275) // 2 - 4), fill=USB, width=5)
+    head(d, (cx + cw // 2, dy + (dash_h - 275) // 2 - 2), (0, 1), USB)
+    d.text((cx + cw // 2 + 18, TOP + 307 + 16), "USB", font=font(27), fill=USB)
+    tag(d, (cx + 150, dy + (dash_h - 275) // 2 + 120), (cx + cw - 200, dy + (dash_h - 275) // 2 + 215), "dashboard")
+    column(d, cx, "Command station", ["Gateway hears both units", "Draws path, floor and alarms",
+                                      "Records every run"])
 
-    # Radio links. The boot unit talks to both; the wrist unit's alarm
-    # events reach the gateway on the same channel.
-    s.arrow(ax, boot.left(), wrist.right(), color=s.ORANGE, dashed=True)
-    xm = (wrist.right()[0] + boot.left()[0]) / 2
-    s.text(ax, xm, boot.cy + 0.35, "status, 10/s", fs=s.FS_SMALL, ha="center", color=s.ORANGE)
-    s.text(ax, xm, boot.cy - 0.35, "return request", fs=s.FS_SMALL, ha="center", color=s.ORANGE)
+    # Radio links
+    y = TOP + 300
+    x0, x1 = bx + bw + 14, wx - 14
+    dashed(d, [(x0, y), (x1, y)], RADIO)
+    head(d, (x1, y), (1, 0), RADIO)
+    centred(d, x0, x1, y - 52, "position, floor, arrow", RADIO)
+    centred(d, x0, x1, y - 92, "ten times a second", RADIO)
+    y2 = y + 110
+    dashed(d, [(x1, y2), (x0, y2)], RADIO)
+    head(d, (x0, y2), (-1, 0), RADIO)
+    centred(d, x0, x1, y2 + 16, "return request", RADIO)
 
-    s.arrow(ax, boot.right(), gw.left(), color=s.ORANGE, dashed=True)
-    xm = (boot.right()[0] + gw.left()[0]) / 2
-    s.text(ax, xm, boot.cy + 0.35, "samples,", fs=s.FS_SMALL, ha="center", color=s.ORANGE)
-    s.text(ax, xm, boot.cy - 0.35, "position", fs=s.FS_SMALL, ha="center", color=s.ORANGE)
+    y3 = TOP + 240
+    dashed(d, [(wx + ww + 14, y3), (cx - 14, y3)], RADIO)
+    head(d, (cx - 14, y3), (1, 0), RADIO)
+    centred(d, wx + ww + 14, cx - 14, y3 - 50, "alarm and gesture notices", RADIO)
 
-    x = s.legend_line(ax, 0.5, 0.8, "wired data (I2C, USB)", color=s.BLUE)
-    s.legend_line(ax, x + 0.8, 0.8, "radio link (ESP-NOW, channel 1)", color=s.ORANGE, dashed=True)
+    top = 58
+    dashed(d, [(bx + bw // 2, TOP - 6), (bx + bw // 2, top), (cx + cw // 2, top), (cx + cw // 2, TOP - 8)], RADIO)
+    head(d, (cx + cw // 2, TOP - 4), (0, 1), RADIO)
+    centred(d, bx + bw // 2, cx + cw // 2, top - 48, "sensor samples and the boot unit's own position", RADIO)
 
-    return s.save(fig, ax, "saathi_architecture.png")
+    # Legend
+    ly = H - 52
+    dashed(d, [(50, ly), (150, ly)], RADIO)
+    d.text((170, ly - 18), "ESP-NOW radio, no router or network needed", font=font(27), fill=GREY)
+    d.line((900, ly, 1000, ly), fill=USB, width=5)
+    d.text((1020, ly - 18), "USB cable", font=font(27), fill=GREY)
+
+    out = os.path.join(REPO, "docs", "diagrams", "saathi_architecture.png")
+    canvas.save(out, optimize=True)
+    shutil.copyfile(out, os.path.join(blog, "saathi_architecture.png"))
+    print("wrote", out)
 
 
 if __name__ == "__main__":

@@ -143,8 +143,8 @@ public:
       return;
     }
     if (stance) {
-      // One stride of the instrumented foot is longer than the spacing of the
-      // breadcrumbs, so the foot can land beyond a breadcrumb without ever
+      // One stride of the instrumented foot is about as long as the spacing of
+      // the breadcrumbs, so the foot can land beyond a breadcrumb without ever
       // being within reach of it. Aim at the nearest of the next few; when
       // off the route, at the nearest of all that are left.
       const int last = cue_ == Cue::OffRoute || index_ < LOOK_AHEAD ? 0 : index_ - LOOK_AHEAD;

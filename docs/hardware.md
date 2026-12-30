@@ -12,10 +12,15 @@
 | Boot unit controller | ESP32 dev board | | sampling, navigation, radio |
 | Gateway | any ESP32 dev board | | ESP-NOW receiver on the laptop |
 
-The sensor boards connect to the motherboard's I2C port with 4-wire JST cables
-(3V3, GND, SDA, SCL) and can be chained. The bus runs at 400 kHz.
+The sensor boards connect with 4-wire JST cables (3V3, GND, SDA, SCL) and can
+be chained. In the worn system the APDS9960 and the OLED are on the
+motherboard, and the MPU6050 and BMP180 are on the boot unit's ESP32. Both
+buses run at 400 kHz.
 
 ![Bench wiring](diagrams/saathi_bench_wiring.png)
+
+The figure shows the bench setup used for the first checks, with all four
+boards on the motherboard.
 
 ## Pins
 
@@ -26,20 +31,21 @@ The sensor boards connect to the motherboard's I2C port with 4-wire JST cables
 | 2 | blue LED | on the motherboard | documented by MYOSA |
 | 12 | buzzer, active high | on the motherboard | documented by MYOSA |
 | 0 | BOOT button, used as the control button | on the motherboard | standard ESP32 |
-| 26 | vibration motor driver | header, add-on | provisional |
-| 27 | glove button to GND | header, add-on | provisional |
-| 32 | SDA of the second I2C bus (boot cable) | header, add-on | provisional |
-| 33 | SCL of the second I2C bus (boot cable) | header, add-on | provisional |
-| 34 | battery voltage through a divider | header, add-on | provisional |
+| 26 | vibration motor driver | header, add-on | not fitted |
+| 27 | glove button to GND | header, add-on | not fitted |
+| 32 | SDA of the second I2C bus (boot cable) | header, add-on | not used, the wired link was dropped |
+| 33 | SCL of the second I2C bus (boot cable) | header, add-on | not used, the wired link was dropped |
+| 34 | battery voltage through a divider | header, add-on | not built, not in the firmware |
 
-Provisional pins have to be checked against the header silkscreen. They are set
-in `firmware/src/pins.h` and, for the second bus, in `firmware/platformio.ini`.
+The add-on pins were never wired. GPIO26 and GPIO27 are still set up by the
+firmware (`firmware/src/pins.h`) so that a motor or a larger button can be
+added later. The pin map below is the plan made before the kit arrived.
 Do not move anything onto GPIO 0, 2, 5, 12 or 15 (start-up pins) or use
 GPIO 34 to 39 as outputs (input only).
 
 ![Pin map](diagrams/saathi_pin_map.png)
 
-## Add-on circuits
+## Add-on circuits (designed, not built)
 
 ![Add-on circuits](diagrams/saathi_wrist_addons.png)
 
@@ -60,9 +66,10 @@ multimeter before it is connected to anything; they often ship set much
 higher. Two 100 kΩ resistors from the switched battery line to ground, with
 the midpoint on GPIO34, let the firmware read the cell voltage.
 
-Not built yet: the battery chain, the motor driver and the louder alarm stage.
-The on-board buzzer is used for now. It is not expected to reach the 95 dBA at
-3 m of a PASS device; the measured level will be reported.
+None of these was built. The wearable runs from USB power banks and uses the
+kit's buzzer. Measured with a phone sound meter it gives 66 to 70 dB(A) at
+3 m, against the 95 dB(A) we aimed for, so a separate sounder is the next
+hardware step.
 
 ## Two-part wearable
 
@@ -150,6 +157,8 @@ bays are identical, so either order works.
   header; it is driven from GPIO12.
 
 ## Electrical checklist
+
+Items 2 to 4 apply only if the add-on circuits are built.
 
 1. All sensor boards on 3.3 V. The APDS9960 is not 5 V tolerant.
 2. MT3608 set to 5.0 V before connecting.

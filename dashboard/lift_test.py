@@ -1,4 +1,4 @@
-"""Guided relative-height trial using the v2 gateway. Stationary endpoints, no stair classification."""
+"""Guided relative-height trial using the gateway. Stationary endpoints, no stair classification."""
 
 import argparse
 import csv

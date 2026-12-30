@@ -3,8 +3,8 @@
 // Used when the wearable is split in two. The boot unit (wearable.cpp built
 // with BOOT_UNIT) carries the MPU6050 and the BMP180, works out the position
 // and talks to the command station. This unit carries what the firefighter
-// sees, hears and touches: the OLED, the buzzer, the LED, the vibration motor,
-// the proximity sensor and the button. The two are linked by ESP-NOW only.
+// sees, hears and touches: the OLED, the buzzer, the LED, the proximity sensor
+// and the button (a motor output is driven too, but no motor is fitted). The two are linked by ESP-NOW only.
 //
 // Ten times a second the boot unit sends a PodStatus packet with the position,
 // the guidance and the time since the foot last moved. The man-down alarm runs

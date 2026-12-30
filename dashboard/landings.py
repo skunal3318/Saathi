@@ -1,4 +1,4 @@
-"""Experimental single-flight estimates. Raw inertial metrics stay independent."""
+"""Stair counting for one flight: steps per landing, gait (every step or alternating feet) and the check against the barometer."""
 from collections import deque
 from statistics import median
 from math import degrees, hypot

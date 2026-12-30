@@ -1,4 +1,4 @@
-"""Experimental planar breadcrumb retracing in the raw EKF frame."""
+"""Breadcrumb return guidance on one floor, in the filter's own frame, and the alert latch."""
 from math import atan2, degrees, dist, radians, remainder, isfinite
 
 

@@ -19,7 +19,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "dashboard"))
 
+import saathi_rt  # noqa: E402
+import telemetry  # noqa: E402
 from telemetry import Track  # noqa: E402
+
+# The dashboard carries on across two lost radio packets (120 ms). The wearable
+# reads its own sensor and treats any break over 100 ms as a gap. A recording
+# made over the radio can hold a break between the two, so the dashboard code
+# is run here with the wearable's limit.
+saathi_rt.MAX_GAP_S = telemetry.MAX_GAP_S = 0.100
 
 
 def counts(path):

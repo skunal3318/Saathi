@@ -1,7 +1,7 @@
 """SAATHI - analysis of MPU6050 walking and stair runs.
 
 Pipeline: accelerometer calibration -> start-up alignment -> ZUPT error-state EKF
--> per-step height increments -> step-level rule (rise < 15 cm = level ground)
+-> per-step height increments -> step-level rule (rise < 15 cm = level ground in this early analysis; the live filter uses 9 cm)
 -> stair-stride and floor counting.
 
 Usage:

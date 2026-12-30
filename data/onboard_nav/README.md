@@ -1,8 +1,8 @@
 # First walk with navigation on the wearable
 
 17 December 2026, breakout-module prototype (ESP32 dev board, MPU6050 and
-BMP180 modules on the left shoe), `wearable` firmware with the accelerometer
-calibration in `calib/accel_calib.json`, received through the gateway.
+BMP180 modules on the left shoe), `wearable` firmware with the breakout
+sensor's accelerometer calibration (now `calib/accel_calib_breakout.json`), received through the gateway.
 
 A 4 m out-and-back walk on a flat floor. `live_..._wearable.csv` holds the
 position computed on the wearable (columns `x`, `y`) next to the position the

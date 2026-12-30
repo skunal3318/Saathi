@@ -1,10 +1,12 @@
-// SAATHI wearable firmware for the MYOSA motherboard.
+// SAATHI wearable firmware: the boot unit (environment boot) and the
+// single-board bench build on the MYOSA motherboard.
 //
 // Reads the MPU6050 at 200 Hz and the BMP180 at 10 Hz and sends both to the
 // command station, ten IMU samples per packet, over ESP-NOW and over USB.
 // The man-down alarm runs here on the wearable: the OLED shows its state, the
-// proximity sensor and the BOOT button are the glove controls, and the buzzer,
-// LED and vibration motor are the outputs. Every alarm action is also sent to
+// proximity sensor and the BOOT button are the glove controls, and the buzzer
+// and LED are the outputs (GPIO26 is also driven for a vibration motor, which
+// is not fitted). Every alarm action is also sent to
 // the command station as an Event packet.
 //
 // The wearable also works out its own position. The navigation filter runs on

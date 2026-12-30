@@ -1,10 +1,13 @@
-"""Replay validation archives in chronological order without extracting them."""
+"""Replay the campaign archives in data/campaigns in chronological order without extracting them.
+
+The campaigns were recorded with the breakout sensor, so its calibration is used here.
+"""
 import csv, zipfile, io, sys
 from saathi_dashboard import Track, ROOT, load_calib
 from math import hypot
 
 def replay(z,name):
-    cal=load_calib(ROOT/'calib/accel_calib.json')
+    cal=load_calib(ROOT/'calib/accel_calib_breakout.json')
     def fresh():
         return Track(cal,1.32,corridor=True)
     k=fresh()

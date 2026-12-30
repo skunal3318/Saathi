@@ -1,4 +1,4 @@
-"""Analyse SAATHI stair runs (C1, C2) and produce the proposal figure + metrics."""
+"""Analyse SAATHI stair runs (C1, C2) and produce the stair-run figure and metrics."""
 import sys, json
 sys.path.insert(0, sys.argv[1])
 from saathi_zupt import *

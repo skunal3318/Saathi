@@ -21,7 +21,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "dashboard"))
 
+import saathi_rt  # noqa: E402
 from saathi_rt import SaathiFilter, load_calib  # noqa: E402
+
+# The laptop filter carries on across two lost radio packets (120 ms); the
+# wearable's limit is 100 ms. The comparison uses the wearable's limit.
+saathi_rt.MAX_GAP_S = 0.100
 
 DISCRETE = ("steps", "stair_up", "stair_down", "floor", "alarm")
 POS_TOL_M = 1e-3

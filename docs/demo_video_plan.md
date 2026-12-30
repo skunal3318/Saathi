@@ -1,11 +1,13 @@
-# Demo video plan
+# Demo video: shooting plan
 
-One video for the blog, `blog/saathi_demo.mp4`, under three minutes, filmed in
-one session. It has to be a local MP4 file; links to video sites are rejected.
+The plan the demo was filmed from: one video for the blog, under three minutes,
+as a local MP4 file because links to video sites are rejected. The finished
+video (`blog/saathi_demo.mp4`, 2 min 30 s) follows the same order. Where it
+differs, the caption in the blog says so.
 
 ## Before filming
 
-- Wearable charged and running from the battery or power bank, gateway on the
+- Wearable charged and running from power banks, gateway on the
   laptop, dashboard open and readable from where the camera stands.
 - Route marked with tape: a start mark, 8 to 10 m with one turn, and a
   staircase of one flight close by.
@@ -54,6 +56,6 @@ with its sound.
 
 ## Photos in the same session
 
-For the blog: `saathi_cover.jpg` (the worn system, landscape),
-`saathi_boot_unit.jpg`, `saathi_oled_alarm.jpg`.
+For the blog: `saathi_cover.jpg` (the worn system), `saathi_boot_unit.jpg`,
+`saathi_wrist_worn.jpg` and `saathi_oled_status.jpg`.
 Lowercase names, no spaces.

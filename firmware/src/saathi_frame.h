@@ -1,7 +1,7 @@
 // Radio packets shared by the wearable and the gateway.
 //
 // Frame: ten IMU samples plus the latest barometer reading, 196 bytes, sent
-//        20 times a second. Unchanged from protocol version 2.
+//        20 times a second.
 // Event: a 20-byte notice for alarm and control actions taken on the wearable.
 // NavReport: the position and guidance computed on the wearable itself, 48
 //        bytes, twice a second.

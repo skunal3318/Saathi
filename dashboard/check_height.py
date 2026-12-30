@@ -1,4 +1,4 @@
-"""SAATHI v2.1 diagnostic. Reuse v2 telemetry, IMU alignment and baseline."""
+"""Bench check of the barometer height: lift the sensor a known height and back."""
 from pathlib import Path
 import argparse, csv, json, math, statistics as st,time
 from contextlib import ExitStack

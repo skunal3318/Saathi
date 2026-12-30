@@ -1,4 +1,7 @@
-"""Proposed compact ESP-NOW payload. No transmitter is enabled."""
+"""Compact wrist packet used only by the dashboard's --wrist-log simulation.
+
+The real boot-to-wrist packet is PodStatus (docs/protocol.md).
+"""
 import struct
 from zlib import crc32
 

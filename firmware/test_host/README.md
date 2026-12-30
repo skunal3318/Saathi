@@ -35,7 +35,7 @@ alignment, as `dashboard/telemetry.py` does in IMU-only mode.
 ## Compare with Python
 
     python3 compare_nav.py ../../data/replay_demo/walk_combined.csv
-    python3 compare_nav.py --speed ../../data/replay_demo/walk_combined.csv /path/to/campaigns/*.zip
+    python3 compare_nav.py --speed ../../data/replay_demo/walk_combined.csv ../../data/campaigns/*.zip --calib ../../calib/accel_calib_breakout.json
 
 A ZIP is searched for `*_combined.csv`; members are extracted to a temporary
 directory. For each recording the script prints the final status of the Python
@@ -65,12 +65,15 @@ times within 10 ms, angles within 1 degree and ranges within 2 cm.
 `floors.h` is the port of the barometer and landing logic
 (`dashboard/telemetry.py`, `dashboard/landings.py`).
 
-    python3 compare_floors.py ../../data/campaigns/*.zip
+    python3 compare_floors.py ../../data/campaigns/*.zip --calib ../../calib/accel_calib_breakout.json
 
 runs every recording through both and fails unless they confirm the same
 floor changes, within 50 ms, and end with the same floor and stair counts.
 
-Two deliberate differences from the dashboard: the route is limited to 600
+Three deliberate differences from the dashboard: the wearable treats a break of
+more than 100 ms in its samples as a gap, where the dashboard carries on up to
+120 ms (two lost radio packets), so the comparisons run the dashboard code with
+the wearable's limit; the route is limited to 600
 breadcrumbs (guidance then stops with ROUTE FULL), and after a gap in the data
 the filter keeps running with guidance stopped, where the dashboard stops the
 track altogether.

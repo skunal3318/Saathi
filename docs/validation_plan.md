@@ -1,12 +1,13 @@
 # Validation plan
 
-The measurements SAATHI has to produce on the MYOSA kit, in the order they
-should be done. Each test says what to do, how many times, what to record and
-what counts as a pass. The targets are the ones in the submitted proposal.
+This is the plan written before the kit arrived, kept as it was: the
+measurements SAATHI had to produce on the MYOSA kit, in the order they were to
+be done. Each test says what to do, how many times, what to record and what
+counts as a pass. The targets are the ones in the submitted proposal.
 
-Everything before this point was measured on breakout modules and on routes
-we know well. These runs replace those numbers in the blog; the old ones stay
-in the README, labelled as development results.
+What was actually done is in the table under "As carried out". The results are
+in the blog and every recording is in `data/kit_runs/`. Where the plan and the
+runs differ, the difference is a limit of the result.
 
 ## Targets
 
@@ -21,6 +22,19 @@ in the README, labelled as development results.
 | T7 | Return guidance | ends within 2 m of the entry point on a 50 m route |
 | T8 | On-board navigation | same step and floor counts as the laptop; position within 0.1 m |
 
+## As carried out
+
+| # | Planned | Done |
+|---|---|---|
+| T1 | rectangle of about 40 m, ten runs, two wearers | rectangle 2.4 m by 1.04 m, five laps (about 34 m), nine runs counted, one wearer: mean 0.33 m from the start (1.0 %), worst 0.56 m |
+| T2 | straight 25 m and an L of 15 m plus 10 m, taped | straight of about 6.8 m and an L of about 8.5 m, walked out and back, five runs each, laid out by eye: back within 0.22 to 0.44 m and 0.09 to 0.44 m of the start |
+| T3 | twenty runs on two staircases | thirteen runs on one staircase, one flight, twelve of them up and back down: command station right in 13, wearable in 12 |
+| T4 | ten trials | ten trials: pre-alarm 20.3 to 20.6 s, alarm 30.3 to 30.6 s |
+| T5 | three glove conditions; 30 minutes of walking and working | bare hand, leather glove, thick winter glove (no structural glove available): all swipes recognised, holds 19, 20 and 20 of 20; the 30 minutes were seated at a desk, with no false swipe or hold |
+| T6 | sound level meter | phone sound meter: 66 to 70 dB(A) at 3 m. Target missed |
+| T7 | 50 m with three turns | L-shaped route of about 8.5 m with one corner, five runs: NEAR START in all five, toe 0.19 to 0.84 m from the entry mark |
+| T8 | position within 0.1 m | 35 runs: within 0.04 m in the first 20 and within 0.12 m in 33; two return runs ended 0.14 m and 0.26 m apart; no samples dropped |
+
 ## Before the first run
 
 1. Finish every step of [bringup.md](bringup.md), including the calibration
@@ -32,7 +46,7 @@ in the README, labelled as development results.
 4. Measure one riser and count the risers of each flight used. `--rise` for
    the dashboard is risers per flight times riser height.
 5. Note the firmware in use: `git rev-parse --short HEAD`, the environment
-   (`wearable` or `wearable_cable`) and `I2C_HZ`.
+   (`boot` and `wrist`) and `I2C_HZ`.
 
 ## How every run is recorded
 
@@ -107,8 +121,7 @@ stair counts.
 
 Pass: the OLED floor is right at every landing in at least 19 of 20 runs.
 Report the dashboard floor next to it and every landing where the two differ.
-The barometer is on the wrist for the first time here; if arm movement
-upsets it, say so and report the numbers as they are.
+The barometer is on the boot with the IMU. Report the numbers as they are.
 
 ## T4: man-down timing
 

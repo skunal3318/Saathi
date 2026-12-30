@@ -1,5 +1,5 @@
+"""Navigation pipeline on the laptop: filter, barometer and floor check, return guidance."""
 from guidance import Guide, Alarm
-"""SI navigation pipeline. Compatibility exports for earlier height tools."""
 from collections import deque
 from statistics import median
 import numpy as np

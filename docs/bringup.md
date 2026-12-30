@@ -4,6 +4,9 @@ Work through these steps in order the first time the kit is on the desk. Each
 step checks one thing, so when something fails you know where to look. All
 commands are run from the repository root on Ubuntu.
 
+Steps 1 to 6 use the single-board bench build, with all four sensor boards on
+the motherboard. The worn system is the two-part build in step 6b.
+
 ## Before connecting anything
 
 1. Look over the motherboard and note what is printed on it:
@@ -12,8 +15,7 @@ commands are run from the repository root on Ubuntu.
    - the JST connector pin order (3V3, GND, SDA, SCL),
    - whether the gesture board has an INT pad.
 
-   Write these into `docs/hardware.md`. The motor, glove button and battery
-   pins in this repository are provisional until this is done.
+   Write these into `docs/hardware.md`.
 2. List what came in the box. SAATHI needs the motherboard, MPU6050, BMP180,
    APDS9960 and the OLED.
 3. Connect the four sensor boards to the motherboard with the JST cables. The
@@ -40,6 +42,9 @@ Expected, repeated every two seconds:
     0x77  BMP180 barometer                     id 0x55 ok
     4 device(s). Gesture yes, OLED yes, IMU yes, barometer yes
 
+The identity values differ between batches. Our kit's MPU6050 reports 0x70 and
+its APDS9960 reports 0x9E; the firmware accepts both.
+
 A missing address means that board or its cable. `UNEXPECTED ID` means a
 different chip than expected is fitted: note the value before going on. If the
 upload stops at "Connecting...", hold the BOOT button until it starts.
@@ -58,11 +63,11 @@ One line a second, and the same on the OLED. Check each item:
 | Proximity | pass a hand over the gesture board in under a second | reading jumps, one beep, `last input: swipe` |
 | Proximity | hold a hand over it for three seconds | two beeps, `last input: hold` |
 | Button | press BOOT briefly | one beep, `last input: press` |
-| Button | hold BOOT for two seconds | GPIO26 goes high for 0.3 s (motor, once fitted) |
+| Button | hold BOOT for two seconds | GPIO26 goes high for 0.3 s (spare output; no motor is fitted) |
 | Buzzer | any of the above | audible |
 | LED | nothing | toggles every second |
 
-Repeat the proximity test with the leather glove and the Nomex glove and write
+Repeat the proximity test with each glove to be used and write
 down the readings (`prox` and `background`). If a gloved hand does not reach
 40 counts above the background, lower `RISE` and `FALL` in
 `firmware/lib/saathi_logic/src/inputs.h`.
@@ -77,7 +82,7 @@ and the worst case; the budget at 200 Hz is 5000 µs.
 
 ## Step 4: wearable firmware over USB
 
-    pio run -e wearable -t upload --upload-port /dev/ttyUSB0
+    pio run -e boot -t upload --upload-port /dev/ttyUSB0
     cd ..
     python3 tools/check_link.py --port /dev/ttyUSB0 --seconds 15
 
@@ -111,7 +116,8 @@ things in it:
   `wearable_stream` instead (no on-board navigation) and report the numbers.
 
 For comparison, an ESP32 dev board with breakout sensors gave about 140 µs
-and 0 dropped.
+and 0 dropped. On the kit's boot unit, inside the full firmware with the
+radio running, it is about 230 µs.
 
 The OLED shows HOLD STILL for about three seconds after power-on, then the
 distance to the start (0.0m), the floor (F+0) and the path walked. The third
@@ -178,10 +184,11 @@ same port makes `check_link` report damaged lines and no samples.
 
 ## Step 7: calibrate, then walk
 
-The accelerometer calibration in `calib/accel_calib.json` belongs to the old
-breakout sensor. With the MYOSA MPU6050 fixed in its final mount:
+`calib/accel_calib.json` is the calibration of the kit's MPU6050 on our shoe
+mount. The earlier breakout sensor's is kept as
+`calib/accel_calib_breakout.json`. A different board or mount needs a new one,
+taken with the sensor fixed in its final mount:
 
-    cp calib/accel_calib.json calib/accel_calib_breakout.json
     python3 tools/calibrate_accel.py --port /dev/ttyUSB1 --out calib/accel_calib.json
 
 A good fit has a worst gravity error under 0.05 m/s². Give the same
@@ -196,7 +203,7 @@ Then record the first
 walk: stand still at a marked start until READY, walk 4 m, pause 5 s, turn,
 walk back to the mark and stand still for 5 s.
 
-    python3 -u dashboard/saathi_dashboard.py --port /dev/ttyUSB1 --rise 1.32 --auto-return-m 3
+    python3 -u dashboard/saathi_dashboard.py --port /dev/ttyUSB1 --rise 1.32 --forward-deg -115 --auto-return-m 3
 
 The run is saved under `data/live/`. The file ending `_wearable.csv` holds the
 position computed on the wearable next to the laptop's for the same moment;
@@ -208,21 +215,21 @@ back is behind you). Turn round and the arrow should swing to AHEAD; walk and
 it ends with NEAR START at the mark.
 
 If the arrow is wrong by a fixed angle, the sensor is mounted differently from
-the old shoe rig. The setting is the angle from the sensor's X axis to the
+the breakout prototype. The setting is the angle from the sensor's X axis to the
 direction the toe points: `--forward-deg` for the dashboard and
 `-D FORWARD_DEG=...` in `build_flags` of `firmware/platformio.ini` for the
-wearable. The dashboard's default is -90, the value of the old shoe rig. The
+wearable. The dashboard's default is -90, the value for the breakout prototype. The
 firmware is built with -115, found for the printed shoe mount from the walks
 in `data/kit_walks`, so run the dashboard with `--forward-deg -115`.
 
-The measurements for the blog and the final demo are listed, run by run, in
+The measurements on the kit are in `data/kit_runs/`. The plan they followed is
 [validation_plan.md](validation_plan.md).
 
 ## If something goes wrong
 
 | Symptom | Likely cause |
 |---|---|
-| Unreadable characters in the monitor | wrong baud: 115200 for scan, boardtest and navbench; 460800 for wearable and gateway |
+| Unreadable characters in the monitor | wrong baud: 115200 for scan, boardtest, imunoise and navbench; 460800 for wearable, boot, wrist and gateway |
 | `check_link` shows bytes but no samples | wrong baud, or the board is running older firmware |
 | OLED shows FAULT | IMU or BMP180 not answering; the next line says which. It retries every second |
 | OLED stays on HOLD STILL | the foot sensor is moving; keep the boot flat and still for three seconds |

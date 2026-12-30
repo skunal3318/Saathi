@@ -4,7 +4,8 @@ The wearable sends three kinds of packet, by ESP-NOW broadcast on Wi-Fi
 channel 1 and as text on its own USB port. The gateway forwards what it
 receives in the same text form, so the dashboard reads a wearable on USB and a
 gateway in exactly the same way. Serial speed is 460800 baud. All fields are
-little-endian.
+little-endian. In the two-part build the frames and position reports come from
+the boot unit, and the alarm and gesture events from the wrist unit.
 
 ## Frame: sensor data, 196 bytes, 20 per second
 
@@ -48,6 +49,8 @@ second. On serial: `@` followed by 392 hexadecimal characters and a newline.
 | 5 | back-to-exit guidance requested |
 | 6 | pre-alarm started on the wearable |
 | 7 | full alarm started on the wearable |
+| 8 | a swipe was recognised by the wrist sensor, whether or not it did anything |
+| 9 | a hold was recognised by the wrist sensor |
 
 ESP-NOW broadcasts are not acknowledged, so each event is sent three times,
 40 ms apart, with the same number. The dashboard keeps the first copy. On
@@ -55,7 +58,7 @@ serial: `!` followed by 40 hexadecimal characters and a newline.
 
 ## NavReport: position computed on the wearable, 48 bytes, 2 per second
 
-Sent by the builds with on-board navigation (`wearable`, `wearable_cable`).
+Sent by the builds with on-board navigation (`boot`, `wearable`).
 The command station still computes its own position from the frames; this
 report lets the two be compared and is logged next to the laptop's estimate.
 

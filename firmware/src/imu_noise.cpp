@@ -5,7 +5,7 @@
 // was written when the kit's MPU6050 board turned out to be far noisier than
 // expected, and showed that every transaction with the chip disturbs its gyro:
 //
-//   A  asking the chip for new data over and over (how the firmware did it)
+//   A  asking the chip for new data over and over (how the firmware first did it)
 //   B  one read every 5 ms and nothing else on the bus, at 100 kHz
 //   C  the same at 400 kHz, so each read is four times shorter
 //   D  the same at 800 kHz

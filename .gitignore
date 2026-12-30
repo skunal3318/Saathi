@@ -18,3 +18,7 @@ data/live/
 .vscode/
 .idea/
 .DS_Store
+*.swp
+*~
+Thumbs.db
+.pytest_cache/
