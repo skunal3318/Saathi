@@ -11,8 +11,6 @@ tags:
   - myosa
 ---
 
-<!-- TODO before submission: set publishDate to the actual submission date. -->
-
 > A firefighter-worn MYOSA system that knows where you are, which floor you are on, whether you have stopped moving, and how to get you back out.
 
 ---
@@ -60,7 +58,10 @@ Fire and rescue services, and anyone who has to work inside large buildings with
 
 ### Images
 
-<!-- TODO: saathi_cover.jpg in this folder: the worn system, shoe and wrist in one frame. Also the cover image, REQUIRED. -->
+<p align="center">
+  <img src="saathi_cover.jpg" width="500"><br/>
+  <i>SAATHI as worn: the wrist unit on the forearm, the boot unit over the toe, and the command station laptop with its radio gateway</i>
+</p>
 
 <p align="center">
   <img src="saathi_wrist_unit.jpg" width="800"><br/>
@@ -104,8 +105,14 @@ Fire and rescue services, and anyone who has to work inside large buildings with
 
 ### Videos
 
-<!-- TODO: saathi_demo.mp4 in this folder (local file, not a YouTube link), under three minutes:
-     walk and return on the dashboard, man-down pre-alarm and glove cancel, full alarm, Mayday, floor change. -->
+<p align="center">
+  <video width="800" controls preload="metadata" playsinline>
+    <source src="saathi_demo.mp4" type="video/mp4">
+  </video><br/>
+  <i>SAATHI demo (2 min 30 s, best viewed full screen): the two units, a walk and the guided return with the command station screen alongside, the floor count, pre-alarm with a gloved cancel, full alarm and reset, the fault screen, manual Mayday, and the measured results. The floor count is a replay of a stair run recorded on 25 December. The reset is a second alarm later in the same recording. The command station panel beside the Mayday is from an earlier Mayday on the same day. The sound is the wrist buzzer, filtered to its own band and amplified</i>
+</p>
+
+<p align="center">If the player does not load, open the file directly: <a href="saathi_demo.mp4">demo video</a>.</p>
 
 <p align="center">
   <video width="400" controls>
@@ -114,6 +121,8 @@ Fire and rescue services, and anyone who has to work inside large buildings with
   <i>Glove trial: swipes over the gesture sensor with a leather glove, each one counted on the laptop</i>
 </p>
 
+<p align="center">If the player does not load, open the file directly: <a href="saathi_glove_swipes.mp4">swipe trial video</a>.</p>
+
 <p align="center">
   <video width="400" controls>
     <source src="saathi_glove_holds.mp4" type="video/mp4">
@@ -121,12 +130,7 @@ Fire and rescue services, and anyone who has to work inside large buildings with
   <i>Glove trial: three-second holds with the same glove</i>
 </p>
 
-<p align="center">
-  <video width="800" controls>
-    <source src="saathi_demo.mp4" type="video/mp4">
-  </video><br/>
-  <i>SAATHI demo: live tracking, man-down alarm with glove cancel, and back-to-exit guidance</i>
-</p>
+<p align="center">If the player does not load, open the file directly: <a href="saathi_glove_holds.mp4">hold trial video</a>.</p>
 
 ---
 
@@ -168,7 +172,7 @@ The glove controls were tried with a bare hand, leather gloves and thick dark wi
 
 To look for false triggers the wrist unit was worn for 30 minutes of ordinary desk work, with every swipe and hold the sensor recognised reported to the laptop. It recognised none, so nothing was cancelled and no Mayday was started by accident. Three deliberate swipes straight afterwards were all reported, which confirms the count.
 
-**The buzzer is too quiet.** A phone sound meter 3 m from the wrist unit read 66 to 70 dB(A) during the alarm, over a background of 44 dB(A). A phone is not a calibrated meter, but the gap to the 95 dB(A) we set ourselves is far larger than any calibration error. The on-board buzzer is fine for a bench; a real unit needs a separate sounder.
+**Sound level.** A phone sound meter 3 m from the wrist unit read 66 to 70 dB(A) during the alarm, over a background of 44 dB(A). Our target is 95 dB(A). A phone is not a calibrated meter, but the gap to the target is far larger than any calibration error, so the on-board buzzer serves for the bench and the next hardware step is a separate sounder.
 
 ### 4. Back-to-exit guidance
 
@@ -210,14 +214,6 @@ These five were the second attempt. In the first five only two reached NEAR STAR
 
 The rectangle runs were four clockwise and five anticlockwise; a tenth was stopped by a loose IMU wire just before the end of its last lap and is not counted. The walking routes were laid out by eye, not with tape on the floor, so the route lengths are approximate and the return-to-start figures assume the wearer stopped where they began. What does not depend on that: six straight walks ended within 6 cm of each other at the far end, and the right-angle corner of the L came out at 89 to 90 degrees.
 
-What does not work well yet:
-
-- Everything was done by one wearer, on one staircase and in one home. Heading drifts with no correction.
-- Twelve recordings were cut short by a sensor fault. The boot unit's ESP32 is still held by the laces with jumper wires to the sensor boards, and a wire that moves is the likely cause. The firmware reports the fault instead of guessing, but a wearable has to be wired better than this.
-- The radio lost between 0.1 % and 1 % of packets. On the L route the laptop lost three packets in a row near the far end in every run and stopped its track; the wearable's own navigation carried on.
-- The buzzer is about 25 dB short of the level we wanted.
-- Return guidance has only been walked on one short route with a single corner. The false-trigger check on the glove controls was 30 minutes seated at a desk, not crawling or handling equipment.
-
 **Earlier results.** Before the kit arrived we built a prototype on breakout modules of the same chips (an ESP32 dev board with an MPU6050 and a BMP180 on the left shoe). These are development results on routes we know:
 
 | Test | Runs | Result |
@@ -236,6 +232,14 @@ Before any hardware arrived we tested the method with an iPhone 14 strapped to t
 
 The nominal floor height is 2.64 m. The inertial height depends strongly on the stance-detector threshold, which is the reason SAATHI confirms floors with the barometer.
 
+**Limits and next steps.**
+
+- Everything was done by one wearer, on one staircase and in one home, and heading drifts with no correction. More wearers, other buildings and longer routes come next.
+- Twelve recordings were cut short by a sensor fault. The boot unit's ESP32 is still held by the laces with jumper wires to the sensor boards, and a wire that moves is the likely cause. The firmware reports the fault instead of guessing; the fix is a fixed harness and an enclosure for the boot unit.
+- The radio lost between 0.1 % and 1 % of packets. On the L route the laptop lost three packets in a row near the far end in every run and stopped its track, while the wearable's own navigation carried on.
+- The buzzer is about 25 dB short of the level we wanted, so a separate sounder is the next hardware change.
+- Return guidance has only been walked on one short route with a single corner, and the false-trigger check on the glove controls was 30 minutes seated at a desk. Longer routes with more turns, and a check while crawling and handling equipment, are the next tests to make.
+
 ---
 
 ## Usage Instructions
@@ -248,10 +252,8 @@ The nominal floor height is 2.64 m. The inertial height depends strongly on the 
 6. **Power on** both units and stand still at the entry, facing into the building. The OLED shows HOLD STILL for about three seconds, then 0.0m and F+0. The dashboard shows ALIGN, then counts barometer readings, then READY.
 7. **Walk.** The OLED shows the distance to the entry point and the floor. The dashboard draws the track.
 8. **Man-down:** stop moving and the unit pre-alarms at 20 s. Swipe a hand over the wrist sensor to cancel. At 30 s the full alarm sounds and the command station is told. Hold a hand over the sensor for 3 s to reset it.
-9. **Manual Mayday:** hold a hand over the wrist sensor for 3 s, then swipe or press the button to confirm.
+9. **Manual Mayday:** hold a hand over the wrist sensor for 3 s, then swipe or press the button within five seconds to confirm.
 10. **Return to exit:** stand still, hold the button on the motherboard for 2 s and follow the arrow on the OLED. It ends with NEAR START at the entry point.
-
-<!-- TODO: check steps 6 to 10 against the final firmware on the kit (screen texts, timings). -->
 
 ---
 
